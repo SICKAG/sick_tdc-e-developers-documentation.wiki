@@ -1,0 +1,3 @@
+This section is the developmental documentation in which the code used for the examples is described in detail. It has two sections: with, and without using the hardware interface.
+
+It's important to note that the hardware interface is a handy tool that lists all possible interfaces and parameters for these interfaces and provides an easy way of turning interfaces on and off and configuring the parameters. The downside of the service is its low speed because of the number of functionalities it runs at all times. 
