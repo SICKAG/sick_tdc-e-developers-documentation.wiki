@@ -1,7 +1,7 @@
 This is the code documentation for the examples created using the hardware interface. The following examples using the hardware interface are created:
 * [Digital Inputs/Outputs (DIO)](#1-digital-inputs-outputs)
 * [Analog Inputs (AIN)](#2-analog-inputs)
-* Controller Area Network (CAN)
+* [Controller Area Network (CAN)](#3-can)
 * Accelerometer/Magnetometer (ACC/MAG)
 * Bluetooth
 * Global Positioning System (GPS)
@@ -10,7 +10,7 @@ This is the code documentation for the examples created using the hardware inter
 * 1-Wire
 
 
-Examples are created in Python and Go, and mostly also contain a Node-RED example of the same code as reference.
+Examples are created in Python and Go, and mostly also contain a Node-RED example of the same functionalities as reference.
 
 
 ## 1. Digital Inputs Outputs
@@ -313,3 +313,181 @@ A small Node-RED application is created to listen to the specified websocket, pr
 * a `debug` node
 
 The websocket node is configured to listen on `ws://192.168.0.100:31768/ws/tdce/analog-inputs/value`. When an *AIN* value changes, it returns a JSON object in the previously specified format. The `json` node turns the response into an object, and the `debug` node catches the object and makes it readable in the *Debug* panel. The following can be seen after generating a change.
+
+## 3. CAN
+[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/can/raw-can/websocket/go)
+
+[Node-RED Application Example RAW CAN](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/can/raw-can/websocket/node-red)
+
+[Node-RED Application Example CANopen](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/can/raw-can/websocket/node-red)
+
+In this section, working with raw CAN and CANopen will be described in two separate subsections. The provided code is written in Go and in Node-RED. Firstly, working with the raw CAN protocol will in Go and Node-RED will be described. Next, working with CANopen will be detailed. For CANopen, Node-RED was used.
+
+## 3.1. RAW CAN
+**RAW CAN** is a pure CAN protocol that works on the CAN bus **without an additional communication protocol**. To fetch data from raw CAN, the TDC-E has the ability to provide the data from a websocket or directly from the device by using built-in files. The following sections describe fetching data from the CAN bus by using **websockets** and **directly** from the TDC device.
+
+### 3.1.1. Working with RAW CAN (Go)
+A *Go* application has been made to fetch data from the RAW CAN bus. It is a simple application that fetches data from a websocket it continuously listens on, then writes that data into a struct type named *CanBus* before printing it to the console. Since a websocket is used, data will be fetched continuously.
+
+Find the declaration of the *CanBus* struct type below:
+```
+type CanBus struct {
+	CanBusName                  string `json:"CanBusName"`
+	Id                          int    `json:"Id"`
+	Data                        []byte `json:"Data"`
+	IsErrorFrame                bool   `json:"IsErrorFrame"`
+	IsExtendedFrameFormat       bool   `json:"IsExtendedFrameFormat"`
+	IsRemoteTransmissionRequest bool   `json:"IsRemoteTransmissionRequest"`
+}
+
+```
+The data that is fetched from the websocket has the same object structure as the struct depicted here. The *CanBus* has a name, an identification number, a byte array containing data that is sent, and three boolean variables to specify whether the frame is an error frame, if the data is in the extended frame format and if it is a remote transmission request.
+
+The main function operates in an infinite loop in a separate goroutine in which the program continuously listens to the websocket specified like so:
+```
+serverUrl := url.URL{
+		Scheme: scheme,
+		Host:   host,
+		Path:   path,
+	}
+
+```
+The scheme is set to `"ws"`, the host is `"192.168.0.100:31768"`, and the path is set to `"/ws/tdce/can-a/data"`. The websocket is opened by using a `websocket default dialer` on the specified `url`. The infinite loop of listening and displaying data is implemented this way:
+```
+for {
+	msg, erro := ListenOnWS(conn)
+	if erro != nil {
+		fmt.Println("Error fetching data: ", erro)
+	}
+	var canBus CanBus
+	json.Unmarshal(msg, &canBus)
+	fmt.Printf("Received Object: %v\n", canBus)
+}
+
+```
+The program continuously listens on the websocket. Find the declaration of the `ListenOnWs` function below.
+```
+func ListenOnWS(conn *websocket.Conn) ([]byte, error) {
+
+	for {
+		_, message, err := conn.ReadMessage()
+		if err != nil {
+			log.Println("Error reading message: ", err)
+			return nil, err
+		}
+		return message, nil
+	}
+
+}
+
+```
+The function is implemented so that it listens on a specific connection dubbed `conn` and it returns an array of bytes which is what the websocket returns. It reads the messages the websocket sends and returns the message or the error that is sent. The program then declares a `canBus` variable that is the type of the struct that has been created beforehand. The `encoding/json` package is used to parse the received data from the connection and store it into the `canBus` variable. The received object is then printed.
+
+### 3.1.1. Working with RAW CAN (Node-RED)
+A *Node-RED* program has been created to show another way of fetching the data via websocket. To fetch and display the data gotten from the CAN bus, three nodes are used:
+
+* a `websocket` node
+* a `json` node
+* a `debug` node
+
+Those three nodes work in a flow to display the data fetched from the CAN bus into the *debug* panel on the right side of the screen. Firstly, data is fetched by setting the `websocket` node to listen on `ws://192.168.0.100:31768/ws/tdce/can-a/data`. The websocket returns the data, then sends it to the `json` node that formats that data, and the data is returned to the `debug` node for display.
+
+If specific action regarding the data needs to be done, connect the endpoint of the `json` node to whichever node will be used to work the data next.
+
+## 3.2. CANopen (Node-RED)
+The CANopen protocol is a standardized Layer 7 protocol for CAN bus. The following example has been implemented and tested using the following configuration:
+
+* `can0, can1`
+* `BitRate: 125000`
+* `device #1: SICK Inclination Sensor (TMM88D-PCI090)`
+* `device #2: SICK Absolute Encoder Multiturn (AHM36A-BDCC014X12)`
+
+CANopen was tested with two devices. Firstly, the example using `TMM88D-PCI090` will be provided. To check the message structure that needs to be sent to the CAN and sensor, consult the operational manual tied to the product.
+
+Node-RED was used to implement the following examples. The program fetches and sends data to a websocket and parses the data to display wanted values. It is important to note the structure of the CAN object that is being sent to the websocket. Every message sent to the websocket is in the following format:
+
+```
+{
+    "Id": 1418,
+    "IsErrorFrame": false,
+    "IsExtendedFrameFormat": false,
+    "IsRemoteTransmissionRequest": false,
+    "Data": [64, 32, 96, 0, 0, 0, 0, 0]
+}
+
+```
+The `Id` and `Data` fields are required. The `IsErrorFrame`, `IsExtendedFrameFormat` and `IsRemoteTransmissionRequest` attributes are set to `false` by default and will be treated as such when a message is sent without those parameters. The websocket then recognizes to what `can` interface the message was sent and returns it in another attribute called `CanBusName`.
+
+***NOTE:*** *For direct communication with the CAN interface, refer to section **2.1.2. Direct Access**. The process of sending and receiving data is the same, only data values are written in a hexadecimal format. Review the following CAN commands for use on the TDC-E:*
+
+* `candump [can0 | can1]` - printing data
+* `cansend [can0 | can1] -i 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00` - sending data to a CAN interface; first byte is COB-ID
+
+###3.2.1. TMM88D-PCI090
+
+To get position data from the `TMM88D-PCI090` sensor, two data objects need to be sent. One is used to retrieve the X value of the sensor, and one is used to retrieve the Y value of the sensor. It is also important to note the `Id` of the node object. The **COB-ID** object is comprised of a **Node ID** and a **Function ID**. In this example, the **node Id** is **A (10)**, and the `Id` is `1546`.
+
+Find the examples of getting X and Y positions below:
+```
+msg.payload = {
+    "Id": 1546,
+    "IsExtendedFrameFormat": false,
+    "Data": [64, 16, 96, 0, 0, 0 , 0 ,0]
+};
+
+```
+```
+msg.payload = {
+    "Id": 1546,
+    "IsExtendedFrameFormat": false,
+    "Data": [64, 32, 96, 0, 0, 0 , 0 ,0]
+};
+return msg;
+
+```
+The data that is used for returning X and Y values can be read from the `TMM88D-PCI090` operation manual. To get the **longitudinal** inclination value, index **6010h** is used, while **6020h** is used for the **lateral** inclination value.
+
+The first byte in the `Data` used in `msg.payload` is the **command specifier (B0)**. Here, **64** is used for reading data, its hexadecimal value **40**. The other two bytes refer to the data that needs to be read. **16** is **10** in hexadecimal, and **96** is **60**. Thus, reading the **X** longitudinal value is **6010**. Meanwhile, to read the Y value of the device, **6020** functions as the data payload.
+
+![Profile-specific part](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/0495ff8f-9014-46fa-ac3d-512e07e0a601)
+
+###3.2.1. AHM36A-BDCC014X12
+
+The next device used for retrieving sensor data is `AHM36A-BDCC014X12`. Connect the device to your CAN, and a boot message whose ID is equal to `700 + node ID (5)` should appear. Note the **node Id** of the device, as it will be used in the process of sending data.
+
+In the program described below, the position of the sensor is read and the revolution is calculated by dividing the position with the number of steps per revolution. To do so, the device's operation manual is consulted. The position value can be fetched with the **6004h** object.
+![Object 6004h](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/eeff36a7-e049-408d-9834-14b7984cdbae)
+
+The following data is sent to the corresponding websocket:
+```
+msg.payload = {
+    "Id": 1541,
+    "Data": [64, 4, 96, 0, 0, 0 ,0 ,0]
+};
+return msg;
+
+```
+**64** tells the sensor the data is read (command specifier **40**), and **96** and **4** are decimal for **6004h.** Sending the object to the websocket on the address `ws://192.168.0.100:31768/ws/tdce/can-[a|b]/data` results in a response such as the following:
+![Result](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/8343f17c-3953-4161-905b-b172ea7e2616)
+
+The array positions \[4:7\] indicate the position data the sensor sends.
+
+###3.2.3. Node-RED Example
+The CANopen example was implemented using *Node-RED.* The application sends data to the CAN websocket to return a response object, then parses the object for better understanding of the data. It is implemented on the example of two previously described sensors, the code being divided into two groups for clearer understanding.
+
+The `TMM88D-PCI090` group functions so that upon injecting a value, the websocket receives two requests: reading X and Y as positions. The **Id** of the requests is **1546**, and data that is sent through CAN is `[64, 16, 96, 0, 0, 0, 0 ,0]` and `[64, 32, 96, 0, 0, 0 , 0 ,0]` for X and Y value respectively. The websocket receives the requests via the `websocket in` node, then responds to each accordingly.
+
+The `websocket out` node returns a response from the websocket. The content of the response is sent to a `function` node which processes the information but first parsing the object, identifying the sensor and real IDs, then parses data by reading the bytes of the message. If the bytes contain **16** and **32** at appropriate locations, the response message is meant to represent the X value, and if the bytes contain **32** and **96**, the response message represent the Y value, taking prefixes into consideration. These values are then printed in the *Debug* screen on the right panel.
+
+The same process is implemented for fetching the position of the sensor with the `AHM36A-BDCC014X12` device. To read the position, an **Id** of **1541** is used, alongside the following data: `[64, 4, 96, 0, 0, 0 , 0 ,0]`. This tells CAN and the sensor to read the position. The position is read, and the `websocket out` node returns the response. The response is parsed via a `json` node, and the value of the position is then parsed using the following line of code:
+
+```
+if (receivedData[1] == 4 && receivedData[2] == 96) {
+    info += "Position = " + (receivedData[7] * 255 * 255 * 255 + receivedData[6] * 255 * 255 + receivedData[5] * 255 + + receivedData[4]);
+    info += "\nRev = " + (receivedData[7] * 255 * 255 * 255 + receivedData[6] * 255 * 255 + receivedData[5] * 255 + + receivedData[4])/16384;
+}
+
+```
+The seventh, sixth, fifth and fourth byte contain position data. It is parsed by being multiplied by 255 depending on the position of the byte, and the values are then summed. For revolution, this number is divided by **16384**, which is the number of steps per revolution specified in the device details. This data is then shown in the *Debug* panel on the right side of the screen.
+
+***Note:*** *The* `websocket out` node of the sensor that isn't in use should be disabled not to cause any parsing errors.
