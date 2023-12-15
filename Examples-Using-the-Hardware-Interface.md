@@ -319,7 +319,7 @@ The websocket node is configured to listen on `ws://192.168.0.100:31768/ws/tdce/
 
 [Node-RED Application Example RAW CAN](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/can/raw-can/websocket/node-red)
 
-[Node-RED Application Example CANopen](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/can/raw-can/websocket/node-red)
+[Node-RED Application Example CANopen](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/can/can-open-protocol)
 
 In this section, working with raw CAN and CANopen will be described in two separate subsections. The provided code is written in Go and in Node-RED. Firstly, working with the raw CAN protocol will in Go and Node-RED will be described. Next, working with CANopen will be detailed. For CANopen, Node-RED was used.
 
