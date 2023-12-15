@@ -479,7 +479,7 @@ The `websocket out` node returns a response from the websocket. The content of t
 
 The same process is implemented for fetching the position of the sensor with the `AHM36A-BDCC014X12` device. To read the position, an **Id** of **1541** is used, alongside the following data: `[64, 4, 96, 0, 0, 0 , 0 ,0]`. This tells CAN and the sensor to read the position. The position is read, and the `websocket out` node returns the response. The response is parsed via a `json` node, and the value of the position is then parsed using the following line of code:
 
-```
+```javascript
 if (receivedData[1] == 4 && receivedData[2] == 96) {
     info += "Position = " + (receivedData[7] * 255 * 255 * 255 + receivedData[6] * 255 * 255 + receivedData[5] * 255 + + receivedData[4]);
     info += "\nRev = " + (receivedData[7] * 255 * 255 * 255 + receivedData[6] * 255 * 255 + receivedData[5] * 255 + + receivedData[4])/16384;
