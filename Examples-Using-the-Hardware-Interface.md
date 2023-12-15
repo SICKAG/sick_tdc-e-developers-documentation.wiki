@@ -32,7 +32,7 @@ The `requests` library is needed to access the API data as requests to the serve
 
 This example fetches the state of **DIO_B**. Before fetching the state of a pin, the user first needs to be authenticated with *Bearer token authentication*. The token is generated as follows:
 
-```
+```python
 # gets authentication token for http requests  
 def getToken():
     tokenUrl = "http://192.168.0.100:59801/user/Service/token"
@@ -51,7 +51,7 @@ The token is fetched from the `http://192.168.0.100:59801/user/Service/token` UR
 
 The program fetched the DIO state of pin B every five seconds indefinitely. It does so by calling the `fetchCurrState` method, which calls `getDio` in its body. This is how the code is implemented:
 
-```
+```python
 # fetches DIO state
 def fetchCurrState(token):
     resp = getDio(token, "http://192.168.0.100:59801/tdce/dio/GetState/DIO_B")
@@ -72,7 +72,7 @@ To get the DIO_B state, the URL `http://192.168.0.100:59801/tdce/dio/GetState/DI
 
 This application was made to demonstrate setting a DIO state to 0 or 1, depending on the user input. The main program looks like this:
 
-```
+```python
 if __name__ == "__main__":
     payload = str(sys.argv[1])
 
@@ -88,7 +88,7 @@ if __name__ == "__main__":
 ```
 It is started by providing an argument to the Python script, which is then read into the `payload` variable. If the user input is equal to `1`, it sets the value of the **DIO** to `1`, and if it is `0`, it sets the value to `0`. It fetches the authentication token in the same way as it was fetched in the example above, then sets the state to the user input using the following code:
 
-```
+```python
 def setDios(token, js):
     #set LED state
     url = "http://192.168.0.100:59801/tdce/dio/SetStates"
@@ -109,7 +109,7 @@ This program was implemented to fetch a DIO object from the URL `http://192.168.
 * `debug`
 
 Upon injecting into the first function node, the flow gets a token from the current flow and sets a message header with the following fields:
-```
+```javascript
 msg.headers = {
     "authorization": "Bearer " + String(token)
 };
@@ -148,7 +148,7 @@ The following section describes fetching data from REST APIs using **authorized 
 * specific AIN value
 
 To fetch data, an **authentication token** needs to be generated and fetched so that the states and values can be accessed. Find the function that fetches the token below.
-```
+```go
 func getToken() string {
 	tokenURL := "http://192.168.0.100:59801/user/Service/token"
 	password := "PASSWORD"
@@ -184,7 +184,7 @@ The token *URL* and *password* are provided and added to the URL form. The form 
 The application then fetches all states and values before fetching the state and value of the AIN that was set up in the environment. During the making of the project, "AIN_A" was used as the analog input and was declared in the `ain` variable that can be changed according to the needed input. The code for fetching those values is very similar, the only difference being the output type and URLs, so only one example will be provided.
 
 Below is the function for getting all analog input values.
-```
+```go
 type AnalogVal struct {
 	AinName string  `json:"AinName"`
 	Value   float64 `json:"Value"`
@@ -238,7 +238,7 @@ The websocket is implemented in an infinite for loop to fetch all incoming chang
 
 ```
 It returns the name of the analog input, its previous value and the new value of the input. To fetch this data, the program firstly has to create a `serverUrl` variable from the `url` object to specify the path to listen to.
-```
+```go
 serverUrl := url.URL{
 		Scheme: "ws",
 		Host:   "192.168.0.100:31768",
@@ -247,7 +247,7 @@ serverUrl := url.URL{
 
 ```
 The scheme is set to `ws` as websocket, the host is `192.168.0.100:31768` and the path is `/ws/tdce/analog-inputs/value/`. This is the equivalent of the websocket's address: `ws://192.168.0.100:31768/ws/tdce/analog-inputs/value` . The connection is then set up using the following lines of code:
-```
+```go
 conn, _, err := websocket.DefaultDialer.Dial(serverUrl.String(), nil)
 	if err != nil {
 		log.Fatal("Error connecting to WebSocket: ", err)
@@ -256,7 +256,7 @@ defer conn.Close()
 
 ```
 The URL specified previously is dialed by a default websocket dialer. An internal go function is created in which an infinite for loop is nestled. It reads messages indefinitely and saves each message as an `AnalogValueChange` struct type.
-```
+```go
 type AnalogValueChange struct {
 	AinName       string  `json:"AinName"`
 	PreviousValue float64 `json:"PreviousValue"`
@@ -264,7 +264,7 @@ type AnalogValueChange struct {
 }
 
 ```
-```
+```go
 go func() {
 	for {
 		_, message, err := conn.ReadMessage()
@@ -285,7 +285,7 @@ go func() {
 
 ```
 It then maps the JSON message to the defined struct type and prints out the fetched data before adding the object to the database. The following lines of code demonstrate how the program writes the values into the database:
-```
+```go
 func addToDb(value float64) {
 	db, err := connect()
 	if err != nil {
@@ -328,7 +328,7 @@ In this section, working with raw CAN and CANopen will be described in two separ
 A *Go* application has been made to fetch data from the RAW CAN bus. It is a simple application that fetches data from a websocket it continuously listens on, then writes that data into a struct type named *CanBus* before printing it to the console. Since a websocket is used, data will be fetched continuously.
 
 Find the declaration of the *CanBus* struct type below:
-```
+```go
 type CanBus struct {
 	CanBusName                  string `json:"CanBusName"`
 	Id                          int    `json:"Id"`
@@ -342,7 +342,7 @@ type CanBus struct {
 The data that is fetched from the websocket has the same object structure as the struct depicted here. The *CanBus* has a name, an identification number, a byte array containing data that is sent, and three boolean variables to specify whether the frame is an error frame, if the data is in the extended frame format and if it is a remote transmission request.
 
 The main function operates in an infinite loop in a separate goroutine in which the program continuously listens to the websocket specified like so:
-```
+```go
 serverUrl := url.URL{
 		Scheme: scheme,
 		Host:   host,
@@ -351,7 +351,7 @@ serverUrl := url.URL{
 
 ```
 The scheme is set to `"ws"`, the host is `"192.168.0.100:31768"`, and the path is set to `"/ws/tdce/can-a/data"`. The websocket is opened by using a `websocket default dialer` on the specified `url`. The infinite loop of listening and displaying data is implemented this way:
-```
+```go
 for {
 	msg, erro := ListenOnWS(conn)
 	if erro != nil {
@@ -364,7 +364,7 @@ for {
 
 ```
 The program continuously listens on the websocket. Find the declaration of the `ListenOnWs` function below.
-```
+```go
 func ListenOnWS(conn *websocket.Conn) ([]byte, error) {
 
 	for {
@@ -404,7 +404,7 @@ CANopen was tested with two devices. Firstly, the example using `TMM88D-PCI090` 
 
 Node-RED was used to implement the following examples. The program fetches and sends data to a websocket and parses the data to display wanted values. It is important to note the structure of the CAN object that is being sent to the websocket. Every message sent to the websocket is in the following format:
 
-```
+```javascript
 {
     "Id": 1418,
     "IsErrorFrame": false,
@@ -426,7 +426,7 @@ The `Id` and `Data` fields are required. The `IsErrorFrame`, `IsExtendedFrameFor
 To get position data from the `TMM88D-PCI090` sensor, two data objects need to be sent. One is used to retrieve the X value of the sensor, and one is used to retrieve the Y value of the sensor. It is also important to note the `Id` of the node object. The **COB-ID** object is comprised of a **Node ID** and a **Function ID**. In this example, the **node Id** is **A (10)**, and the `Id` is `1546`.
 
 Find the examples of getting X and Y positions below:
-```
+```javascript
 msg.payload = {
     "Id": 1546,
     "IsExtendedFrameFormat": false,
@@ -434,7 +434,7 @@ msg.payload = {
 };
 
 ```
-```
+```javascript
 msg.payload = {
     "Id": 1546,
     "IsExtendedFrameFormat": false,
@@ -457,7 +457,7 @@ In the program described below, the position of the sensor is read and the revol
 ![Object 6004h](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/eeff36a7-e049-408d-9834-14b7984cdbae)
 
 The following data is sent to the corresponding websocket:
-```
+```javascript
 msg.payload = {
     "Id": 1541,
     "Data": [64, 4, 96, 0, 0, 0 ,0 ,0]
