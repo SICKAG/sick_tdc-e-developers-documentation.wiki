@@ -1,6 +1,6 @@
 This is the code documentation for the examples created using the hardware interface. The following examples using the hardware interface are created:
 * [Digital Inputs/Outputs (DIO)](#1-digital-inputs-outputs)
-* Analog Inputs/Outputs (AIN)
+* [Analog Inputs (AIN)](#2-analog-inputs)
 * Controller Area Network (CAN)
 * Accelerometer/Magnetometer (ACC/MAG)
 * Bluetooth
@@ -96,3 +96,16 @@ def setDios(token, js):
 ```
 It sends the created `json` string to the specified `url`, adds a `application/json` header, then posts the data using `requests.post`, successfully turning the DIOs ON and OFF.
 
+## 2. Analog Inputs
+[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/analog-input/restapi-websocket/go/worksp)
+
+In this section, code written in the Go programming language for working with analog inputs is provided. An example in Node-RED is also provided. Fetching AIN data from a REST API, fetching from a websocket that returns new and previous values of AINs, and writing fetched data a database will be discussed.
+The program shown here is written in Go fetches data from a REST API and websocket in two separate goroutines and then writes some of the data fetched from the websocket into a analog_base database.
+
+The database's structure, called **analog_base** with the data table **analogi**, is the following:
+
+* `id (integer)` - the identification number of the signal
+* `whattime (timestamp)` - the timestamp of the object saving
+* `value (float)` - the value of the analog input
+
+### 2.1. Fetching AIN Data from REST API 
