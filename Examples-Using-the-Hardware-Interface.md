@@ -2,9 +2,7 @@ This is the code documentation for the examples created using the hardware inter
 * [Digital Inputs/Outputs (DIO)](#1-digital-inputs-outputs)
 * [Analog Inputs (AIN)](#2-analog-inputs)
 * [Controller Area Network (CAN)](#3-can)
-* Accelerometer/Magnetometer (ACC/MAG)
-* Bluetooth
-* Global Positioning System (GPS)
+* [Global Positioning System (GPS)](#4-gps)
 * Modem
 * RS-232
 * 1-Wire
@@ -491,3 +489,95 @@ if (receivedData[1] == 4 && receivedData[2] == 96) {
 The seventh, sixth, fifth and fourth byte contain position data. It is parsed by being multiplied by 255 depending on the position of the byte, and the values are then summed. For revolution, this number is divided by **16384**, which is the number of steps per revolution specified in the device details. This data is then shown in the *Debug* panel on the right side of the screen.
 
 ***Note:*** *The* `websocket out` node of the sensor that isn't in use should be disabled not to cause any parsing errors.
+
+## 4. GPS
+[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/gps/http/worksp)
+
+[Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/examples/gps/http/flows%20(39).json)
+
+### 4.1. Fetching GPS Data via Websocket (Go)
+
+A simple Go application to fetch data about the device's current GPS location has been implemented. The program first imports the following packets from the official Go package repository:
+
+```go
+import (
+	"fmt"
+	"log"
+	"net/url"
+	"os"
+	"os/signal"
+	"time"
+
+	"github.com/gorilla/websocket"
+)
+
+```
+
+In the `main()` function, the `getData()` function is called, which sets up the server URL and connection to the wanted websocket. The `defer` keyword is used so that the application closes the connection after finishing all tasks related to it.
+
+```go
+// setting up URL to fetch data from
+	serverUrl := url.URL{
+		Scheme: "ws",                  //wss is secure
+		Host:   "192.168.0.100:31768", // address
+		Path:   "/ws/tdce/gps/data",   //endpoint path
+	}
+
+	// dials a websocket with the created URL
+	conn, _, err := websocket.DefaultDialer.Dial(serverUrl.String(), nil)
+	if err != nil {
+		log.Fatal("Error connecting to WebSocket: ", err)
+	}
+	// makes sure to close the connection after work with websocket has finished
+	defer conn.Close()
+
+```
+
+Additionally, the application implements a channel that utilizes an `os.Signal` to interrupt the program, considering the main program loops indefinitely as it continuously reads the messages that appear in the websocket. This part is implemeted with a nameless internal `go function` that prints the received message until an interruption is made.
+
+```go
+go func() {
+		for {
+			_, message, err := conn.ReadMessage()
+			if err != nil {
+				log.Println("Error reading message: ", err)
+				return
+			}
+			// prints the message
+			fmt.Printf("received message: %s\n", message)
+		}
+	}()
+```
+
+### 4.2. GPS Application with Database (Node-RED)
+
+The GPS Application developed in Node-RED consists of connected nodes, a worldmap to show the current location of your device, and a database that was created to store the fetched data. The *MySql* database and table are used to store all GPS data that is fetched from the web socket. The following data is extracted from the GPS signal and stored:
+
+* Id
+* Latitude
+* Longitude
+* Time
+* Altitude
+* Speed knots
+* Speed in mph
+* Speed in kmh
+* Course
+* Fix
+* Number of satellites
+* GPS fix available
+* HDop
+
+Additionally, another requirement for the application is the installation of the following nodes:
+
+* `node-red-node-mysql`
+* `node-red-contrib-web-worldmap`
+* `node-red-mysql-r2`
+
+The Node-RED application is implemented so that the program reads data from a TDC-E websocket. The websocket returns JSON data which is read from a function node that writes the needed data into the gpslocation database that is made after deploying the MySql stack. A MySql node writes into the database.
+
+Simultaneously, the same data is processed for connection to a the Worldmap node. A lat, lon and name parameter is needed for the map to properly mark the location of the device. The Worldmap node is configured to show an OpenStreetMap as a base map, but the option can be set by double-clicking the Base map option and choosing another from the drop-down menu.
+
+To open the world map, go to [http://192.168.0.100:1880/worldmap](http://192.168.0.100/worldmap).
+
+Additionally, to set multiple markers onto the map instead of one, the nameset node can be changed. If the msg.payload.name is set to a string value, a single object will appear and change its position, but if it is set to e.g. timestamp by selecting another value from the drop-down menu, it will create a new marker for each object that arrives from the web socket.
+
