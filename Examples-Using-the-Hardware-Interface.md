@@ -14,7 +14,7 @@ Examples are created in Python and Go, and mostly also contain a Node-RED exampl
 
 
 ## 1. Digital Inputs Outputs
-### [Python Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/digital-input-output/http/python)
+[Python Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/digital-input-output/http/python)
 Three simple separate Python programs are created. The first program is used for continuously fetching the DIO value via websocket, checking whether the sensor has detected something and setting the LED on as a response. The second program is used to set the DIO state to 1 or 0, or to set the LED on or off. Then, a program for directly setting the DIO state is provided.
 
 #### 1.1. Fetching DIO State from API 
@@ -94,5 +94,5 @@ def setDios(token, js):
     requests.post(url, data=js, auth=BearerAuth(token), headers=headers)
 
 ```
-It sends the created `json` string to the specified `url`, adds a `application/json` header, then posts the data using `requests.post`.
+It sends the created `json` string to the specified `url`, adds a `application/json` header, then posts the data using `requests.post`, successfully turning the DIOs ON and OFF.
 
