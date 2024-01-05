@@ -12,7 +12,7 @@ This is the code documentation for the examples created without using the hardwa
 
 Examples are created in Python and Go, and mostly also contain a Node-RED example of the same functionalities as reference.
 
-## 1. Digital Inputs Outputs
+# 1. Digital Inputs Outputs
 [Python Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/examples/digital-input-output/direct/go-direct-py/direct.py)
 
 [Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/digital-input-output/direct/go-direct-command)
@@ -29,7 +29,7 @@ echo 0 > /sys/class/gpio/gpioX/value
 
 The first command sets the DIO value to 1, effectively turning on the LED. The latter command turns the DIO off as it sets the value to 0.
 
-### 1.1. Direct Access to DIO (Python)
+## 1.1. Direct Access to DIO (Python)
 
 The following application is created to read and set the value state of the **GPIO** and is used to execute a _Linux_ TDC-E command directly on the device. It is a program that runs indefinitely and selects one of the commands specified in the `commands` array.
 
@@ -63,7 +63,7 @@ Other commands can be given to the `execute()` function. For example, reading th
 cat /sys/class/gpio/gpio496/value
 ```
 
-### 1.2. Direct Access to DIO (Go)
+## 1.2. Direct Access to DIO (Go)
 
 The following application is created to read and set the value state of the **GPIO** and is used to execute a _Linux_ TDC-E command directly on the device. It is a program that runs indefinitely and selects one of the commands specified in the `commands` slice.
 
@@ -87,7 +87,7 @@ func main() {
 
 It's important to note that the GPIO pin 496 is specifically made for the pin labeled A. Pins with different labels will have different address and can be read from the **PWR+AIN/DIO cable** diagram or the **How to use Digital-I/O blocks** manual. 
 
-## 2. Analog Inputs
+# 2. Analog Inputs
 [Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/analog-input/direct/go/worksp)
 
 This part of the documentation describes directly accessing current AIN values in raw and scaled format in both voltage and current mode. 
@@ -198,7 +198,7 @@ The current is calculated similarly, but an additional operation is performed. T
 
 **_NOTE:_** _Make sure to change the value of the `mode` and `account` variables to set whether the measurement mode is voltage or current, and whether to take the voltage divisor into account depending on the device you are connecting to the TDC-E analog input to get the correct values._
 
-## 3. CAN
+# 3. CAN
 [Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/can/raw-can/direct/go-direct-command)
 
 The Go application example that has been chosen to represent direct access to CAN values is using the RAW CAN protocol as the logic is simpler and doesn't vary much, no matter the device.
@@ -224,7 +224,7 @@ So as to show the data in the terminal, the program fetches the first ten messag
 
 The command line can also be changed to specify which CAN is used. If using `can0`, the command can be replaced with `candump can0`. If using `can1`, it can be replaced with `candump can1`.
 
-## 4. GPS
+# 4. GPS
 
 [Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/gps/raw_data)
 
