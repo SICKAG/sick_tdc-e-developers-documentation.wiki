@@ -13,9 +13,13 @@ Setting up Node-RED is here an installation guide, while other topics focus on c
 
 Creating Environments usually involves the following four steps:
 **1. Creating an image**
+
 **2. Pushing the image to a registry**
+
 **3. Pulling the image to the device**
+
 **4. Providing a container to the image**
+
 
 Step one involves creating an image, which is code that is executed in the Container. Whatever your local code needs to run, it will also need in the Docker image, which is a copy of that code and everything the code needs to run. After the image is created, the best practice is to push the image to a registry where it will be accessible for downloading or _pulling_. You can also create the image locally and not upload it anywhere if you prefer other methods of sharing.
 
