@@ -534,24 +534,143 @@ To calculate the **yaw** value from the magnetometer's data, the `math.atan2()` 
 After printing, the program sleeps for five seconds, then repeats the process indefinitely.
 
 # 9. Bluetooth
-[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/1wire/websockets/go)
+[Python Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/1wire/websockets/go)
 
-[Node-RED Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/examples/1wire/websockets/1wire-data-info.json)
+The example provided shows how to read Bluetooth advertisement data and is implemented in Python. But before that, the environment to work with Bluetooth needs to be set up.
 
+## 9.1. Connection Process
+
+This section describes how to work with Bluetooth devices. It describes turning Bluetooth on, scanning for available devices, making your device visible, pairing, trusting and connecting the wanted device.
+
+To enter the working environment for connecting devices with your TDCE, connect to `ssh root@192.168.0.100`. Authenticate using your credentials, then follow the steps listed below.
+
+To turn Bluetooth on, type the following line into the terminal.
+
+```plaintext
+hciconfig hci0 up
+```
+
+This will initialize your HCI device. To check the interface status now, use `hciconfig`. It will display the `Type` of your device, `BD Address`, `ACL MTU`, `SCO MTU`, and `RX` and `TX bytes`. To display the MAC address of the Bluetooth module, you can use `hcitool dev`.
+
+Next up, we will start the Bluetooth interface. To do so, type the following command:
+
+```plaintext
+ bluetoothctl
+```
+
+You will enter the `[bluetooth]` terminal, and the terminal will show your controller MAC address and whether the device is pairable.
+
+List the pairable devices using `devices`. This will show you all the devices which you can pair with your TDC-E at the moment. The MAC address of the pairable device is listed, and so is its name. If the device you want to pair isn't listed, make sure to set the following parameters:
+
+* `pairable on`
+* `discoverable on`
+
+If you want to turn on advertising, also type the following line:
+
+* `advertise on`
+
+Now, type `scan on`. This should list all the Bluetooth devices that can be paired with your device. To stop scanning, type `scan off`. Next up, find the **MAC address** of the device you want to pair with the TDC-E. For example, we want to connect our `P T 80111D` device to the TDC-E. It is listed in the following format:
+
+```plaintext
+Device E1:6B:1A:7E:C5:BE P T 80111D
+```
+
+The MAC address of the device is `E1:6B:1A:7E:C5:BE`. Copy the address and proceed to the following steps.
+
+Different types of Bluetooth devices require different types of connections. This guide discusses pairing, trusting and connecting a device, though a lot of Bluetooth devices use advertisements to send data to other devices, which doesn't always require connection. To pair the device, use:
+
+```plaintext
+pair [dev]
+```
+
+Here, the `[dev]` part of the command should be replaced with your copied MAC address. The TDC-E should now attempt to pair with the device. Pairing is a requirement before the TDC-E can connect to the wanted Bluetooth device. If a problem arises during pairing, check the Bluetooth device parameters or restart your Bluetooth service.
+
+Sometimes, the device needs to be **trusted** before connecting to it. To do so, type:
+
+```plaintext
+trust [dev]
+```
+
+The `[dev]` part is once again related to the MAC address of the device you want to connect. Now, to connect to a device, use:
+
+```plaintext
+connect [dev]
+```
+
+Your Bluetooth device should now be connected t the TDC-E. To check the devices parameters, you can type `info [dev]`, which will list the device's name, alias, whether it is paired, trusted, blocked, connected or a legacy pairing. It will also list the manufacturer data key and value. Another useful command that provides access to the Bluetooth subsystem monitor infrastructure for reading HCI traces is `btmon`.
+
+To exit the `bluetooth` interface, type `exit` or `quit`. To turn Bluetooth off, type `hciconfig hci0 down`.
+
+## 9.2. Python Code Example
+
+To test the Bluetooth interface and fetch data from devices, a `BLUE PUCK T EN12830` BLE temperature sensor was used. The following link leads to the [_ELA Innovation_ GitHub documentation](https://github.com/elaInnovation) used for connecting to the desired sensor. Find the catalogue of the _BLUE PUCK T EN12830_ [on this link](https://elainnovation.com/en/catalogue/blue-puck-t-en12830-en/).
+
+The code shown in this section was written in _Python_ and uses the `bluepy` module for scanning and processing data from Bluetooth devices. Except from the code, it is important to note the _Dockerfile_ and _docker-compose.yml_ detailed in a latter section as working with Bluetooth entails running the Python script in a correctly set-up container.
+
+As was already mentioned, the code for fetching advertisement data from our `BLUE PUCK T EN12830` device uses the `bluepy.btle` module to import the Bluetooth `Scanner` and `DefaultDelegate`.
+
+Firstly, the `target_mac` address is set to the value of the MAC address that we want to monitor. In this case, the MAC address of the device was found and set up as a variable in the program.
+
+```python
+target_mac = "e1:6b:1a:7e:c5:be"
+```
+
+The script is set up to scan for Bluetooth devices with a `ScanDelegate` set to the value `DefaultDelegate`.
+
+```python
+if __name__ == "__main__":
+    scanner = Scanner().withDelegate(ScanDelegate())
+    print("Scanning for advertisements...")
+    devices = scanner.scan(10.0)
+    for dev in devices:
+       pass
+```
+
+When the scan starts, the script prints out `"Scanning for advertisements"` and scans for devices for 10 seconds. This value can be updated according to the approximate duration of time it would take for the TDC-E device to fetch the data from this specific BLE device, which sends advertisements periodically according to its device configuration. Keep in mind that the device might not send the needed data in the time period set in the scan function.
+
+The data is set to be processed with the `ScanDelegate` class. As it is processed there, each other device `dev` should be skipped as we do not want to process data for every advertisement scan of every device. This is why every `dev` in `devices` is set to `pass`. The implementation of processing the needed data is shown below.
+
+```python
+class ScanDelegate(DefaultDelegate):
+    def __init__(self):
+        DefaultDelegate.__init__(self)
+
+    def handleDiscovery(self, dev, isNewDev, isNewData):
+        if dev.addr == target_mac:
+            print("Received advertisement from", dev.addr)
+            print("RSSI:", dev.rssi)
+            scan = dev.getScanData()
+            print("Advertisement data:", scan)
+            parseTemperature(scan)
+            sys.exit()
+```
+
+The `ScanDelegate` is initialized, then handles the discovery of data in the `handleDiscovery` method, where the device's MAC address is read and compared to the `target_mac` that was set at the beginning of the script. If so, the device's address, RSSI and scan data is printed.
+
+The `parseTemperature()` function is implemented to parse the hexadecimal data that is received from the temperature sensor. The format of the advertisement data is the following:
+
+```python
+Advertisement data: [(1, 'Flags', '06'), (22, '16b Service Data', '6e2a6009'), (9, 'Complete Local Name', 'P T 80111D')]
+```
+
+The temperature data is located in the `16b Service Data` part with the value of `6e2a6009`.
+
+The first four digits `2a6e` represent a **UUID** (_Universally Unique Identifier_) assigned to a standard **GATT** (_Generic Attribute Profile_) characteristic, which corresponds to **Temperature Measurement**. The temperature data that is sent from the sensor is 6009, or rather `0960`, which translates to `2400`. This data needs to be divided by 100 to get the measured temperature in °C. The following code extracts this data from a list of tuples returned from the sensor, then divides the result by 100 to print the result.
+
+```python
+def parseTemperature(scan):
+    tempData = scan[1][2][4:]
+    firstVal = tempData[-2:]
+    secondVal = tempData[-4:-2]
+    val = str(firstVal) + str(secondVal)
+    val = int(val,16) / 100
+    print("Temperature value (Celsius): " + str(val))
+```
+
+The temperature data is extracted from the scan data by taking the third (`[2]`) data value from the second (`[1]`) tuple in the given list, extracting only the data from the fourth index onward (`[4:]`). The value of the data is split, parsed to string, then divided by 100 before being printed. Upon finding one scanned data, the program exits.
 
 # Final Thoughts
 
-The examples described here have been implemented as simple code snippets to demonstrate the usage of the described interfaces. Still, even with more complicated application needs, often times the same techniques are used, so it is beneficial to take a look at the way they work. Since most of the data is fetched from websockets and/or REST APIs, the process will mostly look the same each time one works with fetching and storing data this way, with differences in data structure and usage logic.
+The examples described here have been implemented as simple code snippets to demonstrate the usage of the described interfaces. Still, even with more complicated application needs, often times the same techniques are used, so it is beneficial to take a look at the way they work. These examples show usage of direct access to TDC-E data, which is faster than fetching data remotely, but are dependent on good environment setup, knowledge of data structure and data location. 
 
 Make sure to check out [TDC-E Configuration](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Configuration) to set up your working environment properly before implementing the described logic. Happy coding!
-| AIN | Corresponding Number |
-|-----|----------------------|
-| AIN_A | 0 |
-| AIN_B | 1 |
-| AIN_C | 2 |
-| AIN_D | 3 |
-| AIN_E | 4 |
-| AIN_F | 5 |
-| INT_5V | 6 |
-| VIN | 7 |
-
