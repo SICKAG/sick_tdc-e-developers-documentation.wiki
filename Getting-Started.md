@@ -2,10 +2,6 @@ This part of the documentation focuses on explaining how to get started working 
 
 Any application that is run on the TDC-E needs to be ported to the TDC-E. 
 
-There are two **prerequisites** to setting up any kind of environment on the TDC-E. Those are the following:
-* The TDC needs a network connection
-* Docker Hub needs to be available
-
 The page discusses the following topics:
 * [Setting up Node-RED](#1-setting-up-node-red)
 * Setting up Python Application Environment
@@ -27,6 +23,9 @@ For your TDC-E device to be able to run the code, it needs to have the created i
 
 After these four steps, your environment should be set up, and the application that you developed should be running smoothly.
 
+Keep in mind that there are two **prerequisites** to setting up any kind of environment on the TDC-E. Those are the following:
+* The TDC needs a network connection
+* Docker Hub needs to be available
 
 # 1. Setting up Node-RED
 
