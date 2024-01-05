@@ -7,7 +7,7 @@ The page discusses the following topics:
 * Setting up Python Application Environment
 * Setting up C# Application Environment
 * [Setting up Go Application Environment](#4-setting-up-go-application-environment)
-* Setting up a MySQL Database
+* [Setting up MySQL Environment](#5-setting-up-mysql-environment)
 
 Setting up Node-RED is here an installation guide, while other topics focus on creating an environment for developed applications.
 
@@ -249,3 +249,157 @@ services:
 Firstly, the docker-compose.yml file specifies the **version** of the file, which is `2`. It's important to note that the [Portainer](http://192.168.0.100:9000/) service does not, at the moment, allow .yml versions beyond 2, which is why the latest version has not been specified.
 
 The **service** that needs to be installed is `diodirect`. For it to run, an image needs to be specified. It takes the previously created `registry-name:1.0.0` **image**, then specifies a **volume** that will be attached to the container, as GPIO values need to be read. Thus, `/sys/class/gpio/` from the host machine is mapped to `/sys/class/gpio/` on the container. The **container name** is set, **privileges** are elevated and the container is specified to always **restart**, so the application works continuously. 
+
+
+# 5. Setting up MySQL Environment
+
+## 4.1. Creating Environment
+
+A MySql environment is created for the purpose of storing and retrieving data to and from SQL data tables. To set up the database environment, an existing _MySql_ database Docker image is used and then modified for the purpose of running specific application that require added functionalities. The original image that is created by **x11tete11x** and is located [here](https://hub.docker.com/layers/x11tete11x/arm32v7-mysql/latest/images/sha256-84763d25ccc9e63aae3247d5eae8cb4042ed048a03c378d7b167125a9f978beb?context=explore).
+
+### 4.1.1. Creating an Image
+
+The image for the MySql Environment has already been created by the original author, though the image needs a few adjustments to ensure compatibility with multiple programs. We also want to import created databases and tables without the need to manually create them inside the TDC-E's `mysql` environment. Thus, we build another Dockerfile from the pre-existing image.
+
+Firstly, we create a new `entrypoint.sh` file. In this file, we specify the databases and data tables we want to create as we deploy our image and container to the TDC-E, removing the need to manually add them by traversing the TDC OS later. The code below shows the structure of the databases and tables used in some of the examples described in this documentation. If another database or table is needed, it can be specified here before repeating the four steps to creating an application environment.
+
+```plaintext
+#!/bin/bash
+
+sleep 30;
+
+mysql -e "CREATE DATABASE IF NOT EXISTS gpslocation;";
+mysql -e "CREATE DATABASE IF NOT EXISTS diobase;"
+mysql -e "CREATE DATABASE IF NOT EXISTS analog_base;"
+mysql -e "CREATE TABLE IF NOT EXISTS gpslocation.gpsdata (id integer PRIMARY KEY AUTO_INCREMENT, latitude double, longitude double, time datetime, altitude double, speedKnots double, speedMph double, speedKmh double, course integer, fix integer, numberOfSatellites integer, gpsFixAvailable boolean, hdop double);"
+mysql -e "CREATE TABLE IF NOT EXISTS diobase.dios (id integer PRIMARY KEY AUTO_INCREMENT, duration varchar(20), whattime timestamp);"
+mysql -e "CREATE TABLE IF NOT EXISTS analog_base.analogi (id integer PRIMARY KEY AUTO_INCREMENT, whattime timestamp, value float);"
+```
+
+Now, we create a file named Dockerfile. In it, paste the following content:
+
+```plaintext
+FROM x11tete11x/arm32v7-mysql
+
+COPY init.sh .
+
+RUN sed -i '$ d' entrypoint.sh 
+RUN echo './init.sh &' >> /entrypoint.sh
+RUN echo 'exec "$@"' >> /entrypoint.sh
+```
+
+### 4.1.2. Building and Pushing the Image
+
+The file should now be built and pushed to a registry, so that it can be pulled from another device. The best way is writing a .bat file which will use the commands `build` and `push` to a certain address. You can also run the first two commands separately in a terminal, without the need of creating a .bat file.
+
+```
+docker build -t registry-name:1.0.0 .
+docker push registry-name:1.0.0
+timeout /t 30
+```
+
+Make sure the registries in `docker build` and `docker push` have the same name. Wait for a few moments for the image to build and then push the image to the specified registry. If an error occurs, it is most likely due to the environment setup in the Dockerfile or a service that can't be reached.
+
+### 4.1.3. Pulling the Image
+
+To provide an image to the Docker container, the image needs to be locally stored on the TDC-E. An easy way to pull the image is logging into the TDC-E, then writing the following line:
+
+`docker pull registry-name:1.0.0`
+
+Wait until the file is pulled, then proceed to the next step.
+
+### 4.1.4. Providing a Container for the Image
+
+To assign the created image to a container, a **docker-compose.yml file** is created. The structure of the file is as following:
+
+```plaintext
+s:
+  mysql-db:
+    image: registry.mobilisis.com/elena.krzina/docs/mysql:latest
+    container_name: mysqldb
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: TDC_arch2023
+      MYSQL_USER: root
+      MYSQL_PASSWORD: TDC_arch2023
+      TZ: Europe/Zagreb
+    ports:
+      - "3306:3306"
+    command: ['mysqld', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci','--default-time-zone=+04:00']
+```
+
+There are two ways to create and start the container. The first is via [Portainer](http://192.168.0.100:9000/#/containers), which follows the same format as setting up the Node-RED environment described [here](#1-setting-up-node-red), but using the docker-compose.yml file that is written in this section. 
+
+The second way of creating and starting the container is by using the following line:
+
+```
+docker compose up [OPTIONS] [SERVICE...]
+```
+
+Run this command in the TDC-E's terminal in the same folder as your **docker-compose.yml** file. The container and, by extension, your application, should now start running.
+
+## 4.2. File Breakdown
+
+In this section, a detailed breakdown of the Dockerfile and docker-compose.yml for Go will be provided.
+### 4.2.1. Dockerfile
+
+The Dockerfile for the image is the following:
+
+```plaintext
+FROM x11tete11x/arm32v7-mysql
+
+COPY init.sh .
+
+RUN sed -i '$ d' entrypoint.sh 
+RUN echo './init.sh &' >> /entrypoint.sh
+RUN echo 'exec "$@"' >> /entrypoint.sh
+```
+
+The _Dockerfile_ is created by importing the aforementioned image by `x11tete11x` and copying a _init.sh_ file from the same directory as the _Dockerfile._ The `exec "$@"` line is moved to the end of the file so that the program doesn't end before the databases are added, and the _init.sh_ file is run in the background.
+
+### 4.2.2. Docker-compose.yml
+
+The image in question is the following:
+
+```plaintext
+version: "2"
+
+services:
+  mysql-db:
+    image: registry-name:1.0.0
+    container_name: mysqldb
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: TDC_arch2023
+      MYSQL_USER: root
+      MYSQL_PASSWORD: TDC_arch2023
+      TZ: Europe/Zagreb
+    ports:
+      - "3306:3306"
+    command: ['mysqld', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci','--default-time-zone=+04:00']
+```
+
+Firstly, the docker-compose.yml file specifies the **version** of the file, which is `2`. It's important to note that the [Portainer](http://192.168.0.100:9000/) service does not, at the moment, allow .yml versions beyond 2, which is why the latest version has not been specified.
+
+The service that the docker-compose.yml sets up is `mysql-db`. It uses the previously created image, sets the container name to `mysqldb` and always restarts. The assigned port is **3306**, which is the standard MySql port. The image is pulled from the registry where it has been pushed to. It further sets up the environment by adding a user (**root**) and password (**TDC_arch2023**). Since the image operates on a different time zone, a new time zone for Europe/Zagreb is set as that is the time zone that was used when the image was developed. 
+
+Finally, it runs the command `command: ['mysqld', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci','--default-time-zone=+04:00']`. The first command, `mysqld`, runs `mysql`. The second option sets the character set to `utf8mb4` and the third sets the collation server to `utf8mb4_unicode_ci`. Lastly, if the time zone needs to be changed or modified due to some circumstances, one can add a parameter specifying the change in time (in this case, `+04:00`).
+
+## 4.3. Accessing Databases
+
+After starting the container, the database is running on port 3306 and can communicate with programs and services. Databases can be accessed using the following parameters (where schema is optional):
+
+* Hostname = 192.168.0.100
+* Port = 3306
+* Username = root
+* Password = TDC_arch2023
+* [Schema] = [gpslocation | diobase | analog_base]
+
+The container will be run on each restart of the device. For working with the database inside the container, the following commands are useful:
+
+* `mysql -h localhost -u [user] -p` - accessing mysql; will be prompted to input password 
+* `mysqldump -u [user name] -p [options] [database_name] [tablename] > [dumpfile.sql]` - creating a mysql dump file for exporting the database
+* `docker cp [container]:[source-path] [destination-path]` - copying the file from one source path to anotehr; useful for moving between containers
+* `mysql -u username -p database_name < file.sql` - importing mysql file
+* `show databases;` - list all available databases **inside mysql**
+* `use [database];` - use a specific database **inside mysql**
