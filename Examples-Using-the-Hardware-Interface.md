@@ -10,7 +10,7 @@ This is the code documentation for the examples created using the hardware inter
 Examples are created in Python and Go, and mostly also contain a Node-RED example of the same functionalities as reference.
 
 
-## 1. Digital Inputs Outputs
+# 1. Digital Inputs Outputs
 [Python Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/digital-input-output/http/python)
 
 [Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/digital-input-output/http/node-red)
@@ -19,7 +19,7 @@ Two simple separate Python programs are created. The first program is used for c
 
 Afterwards, a Node-RED application example is provided.
 
-#### 1.1. Fetching DIO State from API (Python)
+## 1.1. Fetching DIO State from API (Python)
 
 To fetch the state of a DIO in Python, the following libraries are used:
 
@@ -67,7 +67,7 @@ def getDio(token, url):
 
 To get the DIO_B state, the URL `http://192.168.0.100:59801/tdce/dio/GetState/DIO_B` is accessed by sending a `GET` request to the address, providing an authentication token. The data is read from the API response, then the value is extracted from it, printing the value to the terminal.
 
-#### 1.2. Setting DIO State with API (Python)
+## 1.2. Setting DIO State with API (Python)
 
 This application was made to demonstrate setting a DIO state to 0 or 1, depending on the user input. The main program looks like this:
 
@@ -98,7 +98,7 @@ def setDios(token, js):
 ```
 It sends the created `json` string to the specified `url`, adds a `application/json` header, then posts the data using `requests.post`, successfully turning the DIOs ON and OFF.
 
-### 1.3. Getting DIO objects from REST API (Node-RED)
+## 1.3. Getting DIO objects from REST API (Node-RED)
 This program was implemented to fetch a DIO object from the URL `http://192.168.0.100:59801/tdce/dio/GetState/DIO_B`. To do so, it uses the following nodes:
 
 * `inject`
@@ -122,7 +122,7 @@ To do so, *function 7* sets up a `msg.payload` object with a provided password f
 
 ***NOTE:*** *In case of extending the application, make sure to check whether the DIO state is not empty when further working with the values after fetching the http response from the DIO API. The token will expire after some time, so it is recommended to set this check in order to get only functional objects.*
 
-## 2. Analog Inputs
+# 2. Analog Inputs
 [Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/analog-input/restapi-websocket/go/worksp)
 
 [Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/analog-input/restapi-websocket/node-red)
@@ -138,7 +138,7 @@ The database's structure, called **analog_base** with the data table **analogi**
 
 Next up, a Node-RED application performing the same functions will be discussed. 
 
-### 2.1. Fetching AIN Data from REST API (Go)
+## 2.1. Fetching AIN Data from REST API (Go)
 The following section describes fetching data from REST APIs using **authorized HTTP Requests**. In the first goroutine of the *main.go* program, the following data is fetched:
 
 * all AIN states
@@ -302,7 +302,7 @@ The program first connects to the database by opening a `mysql` connection using
 
 The process is then repeated until user interruption, executed by e.g. `CTRL + C`.
 
-### 2.3. Fetching AIN Data from Websocket (Node-RED)
+## 2.3. Fetching AIN Data from Websocket (Node-RED)
 A small Node-RED application is created to listen to the specified websocket, printing the response object in the *Debug* panel. It consists of three nodes:
 
 * a `websocket` node
@@ -311,7 +311,7 @@ A small Node-RED application is created to listen to the specified websocket, pr
 
 The websocket node is configured to listen on `ws://192.168.0.100:31768/ws/tdce/analog-inputs/value`. When an *AIN* value changes, it returns a JSON object in the previously specified format. The `json` node turns the response into an object, and the `debug` node catches the object and makes it readable in the *Debug* panel. The following can be seen after generating a change.
 
-## 3. CAN
+# 3. CAN
 [Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/can/raw-can/websocket/go)
 
 [Node-RED Application Example RAW CAN](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/can/raw-can/websocket/node-red)
@@ -380,7 +380,7 @@ func ListenOnWS(conn *websocket.Conn) ([]byte, error) {
 ```
 The function is implemented so that it listens on a specific connection dubbed `conn` and it returns an array of bytes which is what the websocket returns. It reads the messages the websocket sends and returns the message or the error that is sent. The program then declares a `canBus` variable that is the type of the struct that has been created beforehand. The `encoding/json` package is used to parse the received data from the connection and store it into the `canBus` variable. The received object is then printed.
 
-### 3.1.1. Working with RAW CAN (Node-RED)
+### 3.1.2. Working with RAW CAN (Node-RED)
 A *Node-RED* program has been created to show another way of fetching the data via websocket. To fetch and display the data gotten from the CAN bus, three nodes are used:
 
 * a `websocket` node
@@ -420,7 +420,7 @@ The `Id` and `Data` fields are required. The `IsErrorFrame`, `IsExtendedFrameFor
 * `candump [can0 | can1]` - printing data
 * `cansend [can0 | can1] -i 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00` - sending data to a CAN interface; first byte is COB-ID
 
-###3.2.1. TMM88D-PCI090
+### 3.2.1. TMM88D-PCI090
 
 To get position data from the `TMM88D-PCI090` sensor, two data objects need to be sent. One is used to retrieve the X value of the sensor, and one is used to retrieve the Y value of the sensor. It is also important to note the `Id` of the node object. The **COB-ID** object is comprised of a **Node ID** and a **Function ID**. In this example, the **node Id** is **A (10)**, and the `Id` is `1546`.
 
@@ -448,7 +448,7 @@ The first byte in the `Data` used in `msg.payload` is the **command specifier (B
 
 ![Profile-specific part](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/0495ff8f-9014-46fa-ac3d-512e07e0a601)
 
-###3.2.1. AHM36A-BDCC014X12
+### 3.2.2. AHM36A-BDCC014X12
 
 The next device used for retrieving sensor data is `AHM36A-BDCC014X12`. Connect the device to your CAN, and a boot message whose ID is equal to `700 + node ID (5)` should appear. Note the **node Id** of the device, as it will be used in the process of sending data.
 
@@ -469,7 +469,7 @@ return msg;
 
 The array positions \[4:7\] indicate the position data the sensor sends.
 
-###3.2.3. Node-RED Example
+### 3.2.3. Node-RED Example
 The CANopen example was implemented using *Node-RED.* The application sends data to the CAN websocket to return a response object, then parses the object for better understanding of the data. It is implemented on the example of two previously described sensors, the code being divided into two groups for clearer understanding.
 
 The `TMM88D-PCI090` group functions so that upon injecting a value, the websocket receives two requests: reading X and Y as positions. The **Id** of the requests is **1546**, and data that is sent through CAN is `[64, 16, 96, 0, 0, 0, 0 ,0]` and `[64, 32, 96, 0, 0, 0 , 0 ,0]` for X and Y value respectively. The websocket receives the requests via the `websocket in` node, then responds to each accordingly.
@@ -489,12 +489,12 @@ The seventh, sixth, fifth and fourth byte contain position data. It is parsed by
 
 ***Note:*** *The* `websocket out` node of the sensor that isn't in use should be disabled not to cause any parsing errors.
 
-## 4. GPS
+# 4. GPS
 [Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/gps/http/worksp)
 
 [Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/examples/gps/http/flows%20(39).json)
 
-### 4.1. Fetching GPS Data via Websocket (Go)
+## 4.1. Fetching GPS Data via Websocket (Go)
 
 A simple Go application to fetch data about the device's current GPS location has been implemented. The program first imports the following packets from the official Go package repository:
 
@@ -548,7 +548,7 @@ go func() {
 	}()
 ```
 
-### 4.2. GPS Application with Database (Node-RED)
+## 4.2. GPS Application with Database (Node-RED)
 
 The GPS Application developed in Node-RED consists of connected nodes, a worldmap to show the current location of your device, and a database that was created to store the fetched data. The *MySql* database and table are used to store all GPS data that is fetched from the web socket. The following data is extracted from the GPS signal and stored:
 
@@ -580,7 +580,7 @@ To open the world map, go to [http://192.168.0.100:1880/worldmap](http://192.168
 
 Additionally, to set multiple markers onto the map instead of one, the nameset node can be changed. If the msg.payload.name is set to a string value, a single object will appear and change its position, but if it is set to e.g. timestamp by selecting another value from the drop-down menu, it will create a new marker for each object that arrives from the web socket.
 
-## 5. Modem
+# 5. Modem
 [Go Details and Statistics](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/modem/data_stats)
 
 [Go Sending and Receiving Messages](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/modem/messageHandling)
