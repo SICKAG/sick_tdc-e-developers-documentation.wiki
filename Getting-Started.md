@@ -116,6 +116,166 @@ Under volumes, we are linking the host file system with the guest file system. T
 
 Other lines such as `- /dev:/dev` serve the same purpose. They link `/dev` from host to `/dev` within the container. This means that everything that is available under `/dev` on the host will be available to our node-red container for internal use. This `/dev` is a good example because under that location, the TDC-E has serial devices.
 
+
+# 2. Setting up Python Application Environment
+
+To set up a Python application environment so that the created Go program can be safely deployed to the TDC-E, a Dockerfile and a .yml file need to be created before the image can be pulled to the TDC.
+
+## 4.1. Creating Environment
+
+To create an image from your developed application, we first need to create a Dockerfile. The Dockerfile will be used as an image that the TDC-E will be able to read, run and process once a container for it is developed. For now, let us focus on the image development. Create a file simply named Dockerfile, without an extension. Make sure **the Dockerfile is in the same folder as the application you want to turn into an image**, so that no problems arise during the process of creating the image.
+
+For this example, the DIO code found [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/digital-input-output/http/python) will be used.
+
+### 4.1.1. Creating an Image
+
+Paste the following code into the file:
+
+```
+FROM arm32v7/debian AS build
+
+# Run installs
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    apt-utils \
+    nano \
+    python3 \
+    python3-pip \
+    iproute2 \
+    python3-dev \
+    libssl-dev \
+    pkg-config \
+    build-essential
+
+# pip install needed libraries with cert
+RUN pip3 install requests --break-system-packages
+
+# Create a directory for the app
+WORKDIR /app
+
+# Copy the necessary Python files
+COPY readDIO.py ./
+COPY toggleState.py ./
+
+# Set the entry point command
+CMD ["python3", "readDIO.py"]
+```
+
+**_NOTE:** If your organization uses certificates to access services like `pip`, provide that information inside the Dockerfile. An example is listed below._
+
+```
+# internal SICK certificate set
+COPY *.crt /etc/ssl/certs/
+RUN update-ca-certificates
+```
+
+### 4.1.2. Building and Pushing the Image
+
+The file should now be built and pushed to a registry, so that it can be pulled from another device. The best way is writing a .bat file which will use the commands `build` and `push` to a certain address. You can also run the first two commands separately in a terminal, without the need of creating a .bat file.
+
+```
+docker build -t registry-name:1.0.0 .
+docker push registry-name:1.0.0
+timeout /t 30
+```
+
+Make sure the registries in `docker build` and `docker push` have the same name. Wait for a few moments for the image to build and then push the image to the specified registry. If an error occurs, it is most likely due to the environment setup in the Dockerfile or a service that can't be reached.
+
+### 4.1.3. Pulling the Image
+
+To provide an image to the Docker container, the image needs to be locally stored on the TDC-E. An easy way to pull the image is logging into the TDC-E, then writing the following line:
+
+`docker pull registry-name:1.0.0`
+
+Wait until the file is pulled, then proceed to the next step.
+
+### 4.1.4. Providing a Container for the Image
+
+To assign the created image to a container, a **docker-compose.yml file** is created. The structure of the file is as following:
+
+```
+version: "2"
+services:
+  dio-py:
+    image: registry-name:1.0.0
+    volumes:
+      - /sys/class/gpio/:/sys/class/gpio/
+    network_mode: "bridge"
+    privileged: true
+    restart: always
+```
+
+There are two ways to create and start the container. The first is via [Portainer](http://192.168.0.100:9000/#/containers), which follows the same format as setting up the Node-RED environment described [here](#1-setting-up-node-red), but using the docker-compose.yml file that is written in this section. 
+
+The second way of creating and starting the container is by using the following line:
+
+```
+docker compose up [OPTIONS] [SERVICE...]
+```
+
+Run this command in the TDC-E's terminal in the same folder as your **docker-compose.yml** file. The container and, by extension, your application, should now start running.
+
+## 4.2. File Breakdown
+
+In this section, a detailed breakdown of the Dockerfile and docker-compose.yml for Go will be provided.
+
+### 4.2.1. Dockerfile
+
+The Dockerfile for the application looks the following:
+
+```
+FROM arm32v7/debian AS build
+
+# Run installs
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    apt-utils \
+    nano \
+    python3 \
+    python3-pip \
+    iproute2 \
+    python3-dev \
+    libssl-dev \
+    pkg-config \
+    build-essential
+
+# pip install needed libraries with cert
+RUN pip3 install requests --break-system-packages
+
+# Create a directory for the app
+WORKDIR /app
+
+# Copy the necessary Python files
+COPY readDIO.py ./
+COPY toggleState.py ./
+
+# Set the entry point command
+CMD ["python3", "readDIO.py"]
+```
+
+The image takes `arm32v7/debian` as the base build for the image. It then proceeds to install requirements for the applications. Here, a larger environment is created with added services, as Python images are easily extensible and provide a good working environment if something goes awry. After service installations, the needed pip libraries are installed (in this case, the only needed library is `requests`). 
+
+A working directory with the name `/app` is created. Afterwards, the Python scripts `readDIO.py` and `toggleState.py` are copied into this folder so they may be used as the program runs. Lastly, the Dockerfile specifies that upon being bound to a container, it will start the command `python3` and start running `readDIO.py`.
+
+### 4.2.2. Docker-compose.yml
+
+The docker-compose.yml in question is the following:
+```
+version: "2"
+services:
+  dio-py:
+    image: registry-name:1.0.0
+    volumes:
+      - /sys/class/gpio/:/sys/class/gpio/
+    network_mode: "bridge"
+    privileged: true
+    restart: always
+```
+
+Firstly, the docker-compose.yml file specifies the **version** of the file, which is `2`. It's important to note that the [Portainer](http://192.168.0.100:9000/) service does not, at the moment, allow .yml versions beyond 2, which is why the latest version has not been specified.
+
+The **service** that needs to be installed is `dio-py`. For it to run, an image needs to be specified. It takes the previously created `registry-name:1.0.0` **image**, then specifies a **volume** that will be attached to the container, as GPIO values need to be read. Thus, `/sys/class/gpio/` from the host machine is mapped to `/sys/class/gpio/` on the container. The **network_mode** is set to `bridge` which sets up a communication between the host and the container, isolated from the outside network. **Privileges** are elevated, and the container is specified to always **restart**, so the application works continuously. 
+
 # 4. Setting up Go Application Environment
 
 To set up a Go application environment so that the created Go program can be safely deployed to the TDC-E, a Dockerfile and a .yml file need to be created before the image can be pulled to the TDC.
@@ -197,7 +357,8 @@ Run this command in the TDC-E's terminal in the same folder as your **docker-com
 In this section, a detailed breakdown of the Dockerfile and docker-compose.yml for Go will be provided.
 ### 4.2.1. Dockerfile
 
-Once again, this is the Dockerfile for our application:
+The Dockerfile for the application looks the following:
+
 
 ```
 FROM arm32v7/golang:1.21-alpine AS build
@@ -233,7 +394,8 @@ In the end, the entry point of the program is specified, naming the application 
 
 ### 4.2.2. Docker-compose.yml
 
-The image in question is the following:
+The docker-compose.yml in question is the following:
+
 ```
 version: "2"
 services:
@@ -359,7 +521,7 @@ The _Dockerfile_ is created by importing the aforementioned image by `x11tete11x
 
 ### 5.2.2. Docker-compose.yml
 
-The image in question is the following:
+The docker-compose.yml in question is the following:
 
 ```plaintext
 version: "2"
