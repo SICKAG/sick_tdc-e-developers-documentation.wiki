@@ -115,7 +115,89 @@ AIN_F | 5
 INT_5V | 6
 VIN | 7
 
+Those commands are all executed by the following function:
 
+```go
+func execute(cmd string) float64 {
+	out, err := exec.Command("sh", "-c", cmd).Output()
+	if err != nil {
+		fmt.Printf("%s", err)
+		return 0
+	}
+	output := string(out)
+
+	/* spaces removed */
+	output = strings.TrimSpace(output)
+
+	outputFloat, err := strconv.ParseFloat(output, 32)
+	if err != nil {
+		fmt.Println("Problem parsing: ", err)
+	}
+	return outputFloat
+}
+```
+
+This function executes a `shell` command, fetches the output into the `out` variable and removes any unnecessary spaces before parsing the value and returning it, providing additional checks of whether an error has occurred. The value of the current or voltage is then calculated from raw value. Whether current or voltage is to be measured is set in a `mode` variable. Accounting for voltage divisor is set to **true** in the `account` variable which can also be changed according to measurement needs.
+
+The following code shows the initial setup of the calculation.
+
+```go
+command := "cat /sys/bus/iio/devices/iio:device1/in_voltage5_raw"
+raw := execute(command)
+command2 := "cat /sys/bus/iio/devices/iio:device1/in_voltage5_scale"
+scale := execute(command2)
+		
+avg_clean := raw * scale
+err := 0.0059*avg_clean - 0.013
+avg_comp := avg_clean + err
+```
+
+Firstly, the commands are run. The `avg_clean` variable is set to show the clean value of the voltage or current and is calculated by multiplying raw values with the set scale. If the scale needs to be changed, the following _Linux_ command can be used to perform the task:
+
+```go
+echo 0.002500 > in_voltage6_scale
+```
+
+The error is calculated by multiplying the clean average with 0.0059, then substracting 0.013. `avg_comp` is `avg_clean` with the added error. The following code calculates the reminder of the value:
+
+```go
+switch mode {
+case "voltage":
+	if account {
+		if avg_comp < 0 {
+			vg_comp = 0
+		}
+		avg_comp = (avg_comp * 27.5) / 7.5
+	}
+	if !account {
+		avg_comp = avg_clean
+	}
+	fmt.Printf("Current voltage: %f\n", avg_comp)
+	break
+
+case "current":
+	if account {
+		if avg_comp < 0 {
+			avg_comp = 0
+		}
+		avg_comp = (avg_comp * 27.5) / 7.5
+		avg_comp = avg_comp * 1000 / 100.2
+	}
+	if !account {
+		avg_comp = avg_clean
+	}
+	fmt.Printf("Current voltage: %f\n", avg_comp)
+	break
+}
+```
+
+This code snippet shows how the value is calculated depending on the mode that is used. In the case of using `voltage` mode, and if accounting for voltage divisor, the final value is calculated by being multiplied with 27.5, then divided by 7.5 if the value is larger or equal to zero. In the case of the average being smaller than 0, the value is displayed as a 0.
+
+If the voltage divisor is not to be accounted for, the final value is set to the clean value; `scale` multiplied by the raw `value`.
+
+The current is calculated similarly, but an additional operation is performed. The `avg_comp` is multiplied by another 1000 and divided by 100.2 in the case of accounting for the voltage divisor. The `SICK Distance Sensor DT50-P2113` is a sensor that measures distance from **4 mA to 20mA** and uses **current** to show its values, which means it will use this form of calculation.
+
+**_NOTE:_** _Make sure to change the value of the `mode` and `account` variables to set whether the measurement mode is voltage or current, and whether to take the voltage divisor into account depending on the device you are connecting to the TDC-E analog input to get the correct values._
 
 ## 3. CAN
 [Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/can/raw-can/websocket/go)
