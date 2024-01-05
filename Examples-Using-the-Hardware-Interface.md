@@ -1230,4 +1230,4 @@ The sensor temperature the device returns is the value of the `DeviceDetails` ke
 
 The examples described here have been implemented as simple code snippets to demonstrate the usage of the described interfaces. Still, even with more complicated application needs, often times the same techniques are used, so it is beneficial to take a look at the way they work. Since most of the data is fetched from websockets and/or REST APIs, the process will mostly look the same each time one works with fetching and storing data this way, with differences in data structure and usage logic.
 
-Happy coding!
+Make sure to check out [TDC-E Configuration](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Configuration) to set up your working environment properly before implementing the described logic. Happy coding!
