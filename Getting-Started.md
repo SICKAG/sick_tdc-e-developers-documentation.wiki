@@ -50,6 +50,13 @@ To add a new stack to the Portainer, select primary and pick the **Stacks** opti
 
 Additionally, you can add environmental variables and enable access control to restrict the management of this resource to administrators or to a set of users and/or teams. In the example below, the name of the stack is set to node-red and the code has been pasted into the editor.
 
+![stack-upload](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/f1dc9da9-e7a2-4ab1-89e8-b34529b3b1d9)
+
+Once set up, select **Deploy the stack** to start the upload process. This may take a few minutes. Once the upload is completed, you can click on your stack to view or edit options.
+
+To start Node-RED, go to [http://192.168.0.100:1880/](http://192.168.0.100:1880/). Node-RED should now be available on your device.
+
+
 ## 1.2. Stack Breakdown
 
 In this section, a detailed breakdown of the most important parts of the docker compose file is given.
