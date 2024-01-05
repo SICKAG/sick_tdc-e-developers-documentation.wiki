@@ -4,12 +4,11 @@ This is the code documentation for the examples created without using the hardwa
 * [Analog Inputs (AIN)](#2-analog-inputs)
 * [Controller Area Network (CAN)](#3-can)
 * [Global Positioning System (GPS)](#4-gps)
-* [Modem](#5-modem)
-* [RS-232](#6-rs-232)
-* [RS-4xx](#7-rs-4xx)
-* [1-Wire](#8-1wire)
-* [Accelerometer / Magnetometer (ACC/MAG)](#9-acc-mag)
-* [Bluetooth](#10-bluetooth)
+* [RS-232](#5-rs-232)
+* [RS-4xx](#6-rs-4xx)
+* [1-Wire](#7-1wire)
+* [Accelerometer / Magnetometer (ACC/MAG)](#8-acc-mag)
+* [Bluetooth](#9-bluetooth)
 
 Examples are created in Python and Go, and mostly also contain a Node-RED example of the same functionalities as reference.
 
@@ -277,33 +276,264 @@ Lastly, the JSON object is reformatted to fit the worldmap's criteria, a name is
 
 It is important to note that the main program should not be run simultaneously with the raw data message view program, since the latter takes priority.
 
-## 5. Modem
-[Go Details and Statistics](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/modem/data_stats)
+# 5. RS-232
+[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/rs232/direct)
 
-[Go Sending and Receiving Messages](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/modem/messageHandling)
+In this section, accessing data directly from the TDC-E will be described. For the implementation of this simple application, the _Go_ programming language was chosen.
 
-# 6. RS-232
-[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/rs232/websocket/go)
+This simple app consists of a single `main.go` file which runs _Linux_ commands to execute reading and writing into the `ttymxc5` file which is used for RS 232 data. It is comprised of two goroutines which execute commands simultaneously; one fetches data indefinitely and one sends a random string to the interface each 3 seconds.
 
-[Node-RED Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/examples/rs232/websocket/rs232.json)
+First, a wait group is created, and two processes are added to it. The first goroutine is made to fetch data from the TDC-E, while the other sends data to the `ttymxc5`.
 
-# 7. RS-4xx
-[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/rs232/websocket/go)
+Fetching data from the TDC-E device goes as following:
 
-[Node-RED Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/examples/rs232/websocket/rs232.json)
+```go
+go func() {
+	defer wg.Done()
+	command := "cat /dev/ttymxc5 | head -n 1"
+	for {
+		execute(command)
+	}
+}()
+```
 
+A simple goroutine, executing the command specified above indefinitely, closing the wait group after the goroutine has finished.
 
-# 8. 1Wire
-[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/1wire/websockets/go)
+The other goroutine sends a random string from a defined slice to the interface. The code looks the following:
 
-[Node-RED Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/examples/1wire/websockets/1wire-data-info.json)
+```go
+go func() {
+	defer wg.Done()
+	for {
+		command := "echo " + datasend[rand.Intn(len(datasend))] + " > /dev/ttymxc5"
+		execute(command)
+		time.Sleep(3 * time.Second)
+	}
+}()
+```
 
-# 9. ACC MAG
-[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/1wire/websockets/go)
+The `execute(command)` function works as following:
 
-[Node-RED Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/examples/1wire/websockets/1wire-data-info.json)
+```go
+func execute(cmd string) {
+	out, err := exec.Command("sh", "-c", cmd).Output()
+	if err != nil {
+		fmt.Printf("%s", err)
+	}
+	output := string(out)
+	if cmd == "cat /dev/ttymxc5 | head -n 1" {
+		fmt.Println("Data received: ", output)
+	}
+}
+```
 
-# 10. Bluetooth
+The execution of the _Linux_ command is handled by the internal `"os/exec"` package. The shell executes the sent command and returns the output of the command. If there is an error, a message will be printed. Otherwise, the output is casted into a string, and printed to the terminal if the command is the fetch command.
+
+In the end, `wg.Wait()` is added to wait for all the goroutines to finish.
+
+**_NOTE:_** \_Since the program operates in an infinite for loop and goroutine, only the first send to the `ttymxc5` interface will be sent to the websocket. This is because of process priorities, we should be taken into account when working with interfaces. \_
+
+Find the specified **commands for working with the RS 232 data** directly from the TDC-E below:
+
+* `cat /dev/ttymxc5` - fetching data
+* `echo "some-string" > /dev/ttymxc5` - sending data
+
+# 6. RS-4xx
+[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/rs4xx)
+
+In this section, directly accessing values from the TDC-E regarding RS 4xx data will be provided. The application was made and tested with the **Leaf Wetness Sensor**, which operates with a **Baudrate** of **9600**, using the communication protocol **MODBUS**, and with **RS 485**, which are parameters that are needed to read data from the sensor when using RS-4xx**.** The implementation is made in the _Go_ programming language.
+
+The application uses a single `.go` file to run its functionalities. The `github.com/goburrow/modbus` package is used to work with the MODBUS communication protocol. First, a handler is created. The handler is used to manage the slave ID, baud rate, data bits, parity, stop bits and timeout of the MODBUS. The following code sets up the handler and creates a serial client.
+
+```go
+/* Creates modbus serial client */
+func createHandler() *modbus.RTUClientHandler {
+	/* setting handler */
+	handler := modbus.NewRTUClientHandler("/dev/ttymxc1")
+	handler.SlaveId = 254
+	handler.BaudRate = 9600
+	handler.DataBits = 8
+	handler.Parity = "N"
+	handler.StopBits = 1
+	handler.Timeout = 2 * time.Second
+
+	return handler
+}
+```
+
+Note that the handler is created using a `modbus` object and using the `/dev/ttymxc1` path. The MODBUS client is then created using the handler that was just created before connecting to the client.
+
+```plaintext
+client := modbus.NewClient(handler)
+	err := handler.Connect()
+	if err != nil {
+		log.Fatal("Failed to connect to Modbus device:", err)
+	}
+	defer handler.Close()
+```
+
+The `defer handler.Close()` line ensures the client connection is closed as soon as all operations with it cease. Next up, the results are viewed. In this part of the code, the start address and the quantity of the data is specified so that the client could read holding registers.
+
+```go
+startAddress := uint16(0)
+quantity := uint16(2)
+results, err := client.ReadHoldingRegisters(startAddress, quantity)
+```
+
+Only two values will be extracted from the sensor, and those are the temperature and humidity of the sensor. If the length of the results is larger or equal to two, which is the quantity number, the humidity and temperature are read from the registers **1** and **3** respectively and the result is mapped to a JSON, displaying the data in JSON format.
+
+```go
+if len(results) >= 2 {
+	humidity := float64(results[1]) / 10.0
+	temperature := float64(results[3]) / 10.0
+
+	/* Create result and map */
+	result := map[string]float64{
+		"Humidity":    humidity,
+		"Temperature": temperature,
+	}
+	resultJSON, err := json.Marshal(result)
+	if err != nil {
+		log.Fatal("Failed to marshal JSON:", err)
+	}
+	fmt.Println(string(resultJSON))
+}
+```
+
+# 7. 1Wire
+[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/1wire/direct)
+
+For direct access to values received from the 1-Wire sensor, a _Go_ program was created. This program specifies the _Linux_ command that is to be used in your TDC-E device for fetching the current value of the sensor, then fetches this value infinitely in a for loop, waiting in a five-second interval. In this example, a **DS1820 Digital Thermometer** pin was used to read temperature.
+
+The command to fetch the data is as follows:
+
+```go
+cat /sys/bus/w1/devices/10-000803676b81/w1_slave
+```
+
+This command is then executed using the built-in _Go_ library `"os/exec"`. The following lines of code are used to do so:
+
+```go
+out, err := exec.Command("sh", "-c", cmd).Output()
+	if err != nil {
+		fmt.Printf("%s", err)
+	}
+	output := string(out)
+```
+
+If the method runs successfully, it returns the output of the command, and in case of an error, it returns an error message. The value is then split and parsed to show the real temperature value in °C. The temperature is located at the end of the output string, is parsed to float and then divided by 1000 to show the correct temperature.
+
+# 8. Accelerometer-Magnetometer
+[Python Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/accelerometer-magnetometer)
+
+For the implementation of the `main.py` file, which is used as the central part of the application, the `DirectTdc.py` custom class is used. This class imports the modules `subprocess` and `os` and is used to run Linux terminal commands via _Python_. The `Echo()` function, for example, is used for issuing the `echo` commands described above to enable the accelerometer and magnetometer.
+
+```python
+import subprocess
+import os
+
+#Reads data directly from TDC-E
+class DirectTDC:
+    def ReadData(self, path):
+        try:
+            output = subprocess.check_output(['cat', path], universal_newlines=True)
+            return output
+        except subprocess.CalledProcessError as e:
+            print("Error: {e}")
+            return e
+    def Echo(self, command):
+        try:
+            os.system(command)
+        except Exception as e:
+            print(f"Error: {e}")
+```
+
+The main application runs in the following way. The classes `DirectTdc`_,_ `math` and `time` are imported. The program runs in an infinite `while` loop, continuously checking accelerometer and magnetometer data. It is of the following structure:
+
+```python
+accPath = "/sys/class/misc/FreescaleAccelerometer/data"
+magPath = "/sys/class/misc/FreescaleMagnetometer/data"
+datai = ""
+
+if __name__ == "__main__":
+    while(1):
+        datai = dtdc.DirectTDC()
+
+        acc = datai.ReadData(accPath)
+        acc = splitter(acc, "\n")
+
+        print("Accelerometer data: " + acc[0])
+        mag = datai.ReadData(magPath)
+        mag = splitter(mag, "\n")
+        print("Magnetometer data: " + mag[0])
+
+        del datai
+
+        print("\n-----------ACC/MAG-DATA-----------")
+        parseAllData(acc[0], mag[0])
+        time.sleep(5)
+```
+
+The while loop starts if the name of the function is `main`. Initially, an instance of the `DirectTDC` class is created so that the methods for issuing terminal commands defined in the class can be accessed.
+
+First, the data from the accelerometer is read by reading from the path that is defined in the `accPath` variable using the `ReadData()` method. This method tries to execute a Linux command. The program runs the line `subprocess.check_output()`. This function checks what kind of answer the terminal receives from the command. In this case, the command is reading the forwarded path (`cat`) and a string output is expected. If the output is a string file, the function will return the accelerometer data. The command could also return an error, in which case the _Python_ program will catch the error, print and return it instead.
+
+The data is then formatted as it contains a new line after the numeric values, so the data is split by a new line (`"\n"`) and is printed in the next step. The process is repeated for the magnetometer data, with the only difference being the path that the data is stored at.
+
+The `datai` object is then deleted, and the accelerometer and magnetometer data is passed onto the next function which cleanly prints all values of the given object. Both accelerometer and magnetometer have an X, Y and Z values for each axis and are printed in their measuring unit.
+
+```python
+# parses ACC and MAG data
+def parseAllData(acc, mag):
+    # parsing ACC
+    accData = splitter(acc, ",")
+    print("ACC X: " + accData[0] + "g")
+    print("ACC Y: " + accData[1] + "g")
+    print("ACC Z: " + accData[2] + "g")
+    print("\n")
+    
+    # parsing MAG
+    magData = splitter(mag, ",")
+    print("MAG X: " + magData[0] + "μT")
+    print("MAG Y: " + magData[1] + "μT")
+    print("MAG Z: " + magData[2] + "μT")
+    print("\n")
+
+    parseCompassHeadings(magData[0], magData[1])
+```
+
+A function for parsing compass headings has been added to demonstrate working with the magnetometer. To calibrate the **yaw** of the device, the X and Y value of the magnetometer is needed, which is contained in `magData[0]` and `magData[1]` respectively. The implementation of the function is as following:
+
+```python
+def parseCompassHeadings(x, y):
+    offset_x = 0
+    offset_y = 0
+    scale_x = 1.0
+    scale_y = 1.0
+
+    # Calibrating MAG data
+    calibrated_x = (float(x) - offset_x) * scale_x
+    calibrated_y = (float(y) - offset_y) * scale_y
+
+    # Calculating yaw - compass heading
+    yaw = math.atan2(calibrated_y, calibrated_x)
+    yaw = math.degrees(yaw)
+    
+    # Top of the device (Y-axis) pointing in a direction X° counterclockwise from magnetic North
+    if yaw < 0:
+        yaw += 360.0
+
+    print("Yaw (Compass Heading): {:.2f} degrees".format(yaw))
+    print("\n")
+```
+
+Firstly, four variables are declared which can be used to calibrate the compass data. Those are `offsets` and `scales` for both `x` and `y`. For the TDC-E's magnetometer, the those values do not have to be set, so they are set to their **default values**, which is 0 for the offset, and 1 for the scale. Calibrating consists of subtracting the offset from the original numeric value and multiplying it with the scale, which defaults to the same value in this case.
+
+To calculate the **yaw** value from the magnetometer's data, the `math.atan2()` method is used, which returns the arc tangent of **y/x** in radians, where `x` and `y` are the coordinates of the point, and the return value is in radians. Since we want to show the yaw in degrees, `math.degrees()` is used. The program then checks whether the yaw value is a value that is less than zero. If it is, the yaw is added 360 to form a complete angle. The value is then printed to the screen.
+
+After printing, the program sleeps for five seconds, then repeats the process indefinitely.
+
+# 9. Bluetooth
 [Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/1wire/websockets/go)
 
 [Node-RED Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/examples/1wire/websockets/1wire-data-info.json)
