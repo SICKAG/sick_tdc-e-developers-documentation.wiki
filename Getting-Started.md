@@ -4,7 +4,7 @@ Any application that is run on the TDC-E needs to be ported to the TDC-E.
 
 The page discusses the following topics:
 * [Setting up Node-RED](#1-setting-up-node-red)
-* Setting up Python Application Environment
+* [Setting up Python Application Environment](#2-setting-up-python-application-environment)
 * Setting up C# Application Environment
 * [Setting up Go Application Environment](#4-setting-up-go-application-environment)
 * [Setting up MySQL Environment](#5-setting-up-mysql-environment)
@@ -121,13 +121,13 @@ Other lines such as `- /dev:/dev` serve the same purpose. They link `/dev` from 
 
 To set up a Python application environment so that the created Go program can be safely deployed to the TDC-E, a Dockerfile and a .yml file need to be created before the image can be pulled to the TDC.
 
-## 4.1. Creating Environment
+## 2.1. Creating Environment
 
 To create an image from your developed application, we first need to create a Dockerfile. The Dockerfile will be used as an image that the TDC-E will be able to read, run and process once a container for it is developed. For now, let us focus on the image development. Create a file simply named Dockerfile, without an extension. Make sure **the Dockerfile is in the same folder as the application you want to turn into an image**, so that no problems arise during the process of creating the image.
 
 For this example, the DIO code found [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/digital-input-output/http/python) will be used.
 
-### 4.1.1. Creating an Image
+### 2.1.1. Creating an Image
 
 Paste the following code into the file:
 
@@ -169,7 +169,7 @@ COPY *.crt /etc/ssl/certs/
 RUN update-ca-certificates
 ```
 
-### 4.1.2. Building and Pushing the Image
+### 2.1.2. Building and Pushing the Image
 
 The file should now be built and pushed to a registry, so that it can be pulled from another device. The best way is writing a .bat file which will use the commands `build` and `push` to a certain address. You can also run the first two commands separately in a terminal, without the need of creating a .bat file.
 
@@ -181,7 +181,7 @@ timeout /t 30
 
 Make sure the registries in `docker build` and `docker push` have the same name. Wait for a few moments for the image to build and then push the image to the specified registry. If an error occurs, it is most likely due to the environment setup in the Dockerfile or a service that can't be reached.
 
-### 4.1.3. Pulling the Image
+### 2.1.3. Pulling the Image
 
 To provide an image to the Docker container, the image needs to be locally stored on the TDC-E. An easy way to pull the image is logging into the TDC-E, then writing the following line:
 
@@ -189,7 +189,7 @@ To provide an image to the Docker container, the image needs to be locally store
 
 Wait until the file is pulled, then proceed to the next step.
 
-### 4.1.4. Providing a Container for the Image
+### 2.1.4. Providing a Container for the Image
 
 To assign the created image to a container, a **docker-compose.yml file** is created. The structure of the file is as following:
 
@@ -215,11 +215,11 @@ docker compose up [OPTIONS] [SERVICE...]
 
 Run this command in the TDC-E's terminal in the same folder as your **docker-compose.yml** file. The container and, by extension, your application, should now start running.
 
-## 4.2. File Breakdown
+## 2.2. File Breakdown
 
 In this section, a detailed breakdown of the Dockerfile and docker-compose.yml for Go will be provided.
 
-### 4.2.1. Dockerfile
+### 2.2.1. Dockerfile
 
 The Dockerfile for the application looks the following:
 
@@ -257,7 +257,7 @@ The image takes `arm32v7/debian` as the base build for the image. It then procee
 
 A working directory with the name `/app` is created. Afterwards, the Python scripts `readDIO.py` and `toggleState.py` are copied into this folder so they may be used as the program runs. Lastly, the Dockerfile specifies that upon being bound to a container, it will start the command `python3` and start running `readDIO.py`.
 
-### 4.2.2. Docker-compose.yml
+### 2.2.2. Docker-compose.yml
 
 The docker-compose.yml in question is the following:
 ```
