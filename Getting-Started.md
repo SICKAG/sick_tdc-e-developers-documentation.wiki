@@ -10,7 +10,7 @@ The page discusses the following topics:
 * [Setting up Node-RED](#1-setting-up-node-red)
 * Setting up Python Application Environment
 * Setting up C# Application Environment
-* Setting up Go Application Environment
+* [Setting up Go Application Environment](#4-setting-up-go-application-environment)
 * Setting up a MySQL Database
 
 
