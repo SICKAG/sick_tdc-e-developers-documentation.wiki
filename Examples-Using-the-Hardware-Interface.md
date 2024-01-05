@@ -1117,7 +1117,7 @@ Sending data to the websocket is implemented so that the `send-data` node is cli
 
 In this section, working with websockets, meaning fetching data from the TDC-E and sending data to the TDC-E device, will be described. Firstly, the implementation in the _Go_ programming language will be shown. Next, the _Node-RED_ application will be discussed.
 
-## 6.1. Working with Websockets (Go)
+## 7.1. Working with Websockets (Go)
 
 A simple _Go_ application was made to demonstrate working with 1-Wire by using websockets. The _Go_ program is comprised of a `main.go` file which server as the main application, and a `websocket.go` package that is set up to connect to, listen on a specified websocket.
 
@@ -1202,7 +1202,7 @@ for {
 }
 ```
 
-## 6.2. Working with Websockets (Node-RED)
+## 7.2. Working with Websockets (Node-RED)
 
 The Node-RED application for fetching 1-Wire data works with the following nodes:
 
