@@ -104,10 +104,6 @@ The first command reads the current raw value of the voltage.
 
 The path to the values change depending on the _AIN_ used as the _Output_. For `AIN_F` used in the program, the value can be found in `voltage5`. This means that the raw voltage will be found at `in_voltage5_raw`, the offset at `in_voltage5_offset`, the scale at `in_voltage5_scale` and so on. The format of the files is `in_voltageN_X`, where `N` is in range `from 0 to 7`. Below is a table of _AINs_ and their corresponding number.
 
-
-<html>
-<body>
-<!--StartFragment-->
 AIN | Corresponding Number
 -- | --
 AIN_A | 0
@@ -119,9 +115,6 @@ AIN_F | 5
 INT_5V | 6
 VIN | 7
 
-<!--EndFragment-->
-</body>
-</html>
 
 
 ## 3. CAN
