@@ -13,6 +13,20 @@ The page discusses the following topics:
 * [Setting up Go Application Environment](#4-setting-up-go-application-environment)
 * Setting up a MySQL Database
 
+Setting up Node-RED is here an installation guide, while other topics focus on creating an environment for developed applications.
+
+Creating Environments usually involves the following four steps:
+**1. Creating an image**
+**2. Pushing the image to a registry**
+**3. Pulling the image to the device**
+**4. Providing a container to the image**
+
+Step one involves creating an image, which is code that is executed in the Container. Whatever your local code needs to run, it will also need in the Docker image, which is a copy of that code and everything the code needs to run. After the image is created, the best practice is to push the image to a registry where it will be accessible for downloading or _pulling_. You can also create the image locally and not upload it anywhere if you prefer other methods of sharing.
+
+For your TDC-E device to be able to run the code, it needs to have the created image in its storage. To do so, the third step, pulling the code, is executed. There are, of course, other methods of sharing your code with the device. As the final step, a container, which is an environment your Docker image can run in, has to be created. The container is given different parameters, such as which image to run, how to run it, with with privileges to run it, whether to repeat it, what storage resources to share with it etc.
+
+After these four steps, your environment should be set up, and the application that you developed should be running smoothly.
+
 
 # 1. Setting up Node-RED
 
@@ -57,7 +71,7 @@ Once set up, select **Deploy the stack** to start the upload process. This may t
 To start Node-RED, go to [http://192.168.0.100:1880/](http://192.168.0.100:1880/). Node-RED should now be available on your device.
 
 
-## 1.2. Stack Breakdown
+## 1.2. File Breakdown
 
 In this section, a detailed breakdown of the most important parts of the docker compose file is given.
 
@@ -97,4 +111,37 @@ In the ports section, we define that the internal (container) port 1880 is going
 Under volumes, we are linking the host file system with the guest file system. The host being the TDC-E, and the guest being the node-red container that we will create. The first line `node-red-data` is referencing the volume we created in the volumes section described above. This is then mapped to the `/data` location inside of the container.
 
 Other lines such as `- /dev:/dev` serve the same purpose. They link `/dev` from host to `/dev` within the container. This means that everything that is available under `/dev` on the host will be available to our node-red container for internal use. This `/dev` is a good example because under that location, the TDC-E has serial devices.
+
+# 4. Setting up Go Application Environment
+
+To set up a Go application environment so that the created Go program can be safely deployed to the TDC-E, a Dockerfile and a .yml file need to be created before the image can be pulled to the TDC.
+
+## 4.1. Creating Environment
+
+To create an image from your developed application, we first need to create a Dockerfile. The Dockerfile will be used as an image that the TDC-E will be able to read, run and process once a container for it is developed. For now, let us focus on the image development. Create a file simply named Dockerfile, without an extension. Make sure **the Dockerfile is in the same folder as the application you want to turn into an image**, so that no problems arise during the process of creating the image.
+
+Paste the following code into the file:
+
+```
+FROM arm32v7/golang:1.21-alpine AS build
+WORKDIR /go/src/app
+COPY . .
+
+# Build the application
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -o detect-direct main.go
+
+FROM alpine
+COPY --from=build /go/src/app/detect-direct /detect-direct
+RUN apk add bash
+ENTRYPOINT ["/detect-direct"]
+```
+
+**Note: _The image built using this Dockerfile was built on the TDC-E. Some configurations on local computers disable some features and downloads, rendering e.g. RUN apk add bash ineffective._**
+
+The file 
+
+## 4.2. File Breakdown
+
+
+
 
