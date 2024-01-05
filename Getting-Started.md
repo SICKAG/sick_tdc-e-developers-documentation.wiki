@@ -12,6 +12,7 @@ The page discusses the following topics:
 Setting up Node-RED is here an installation guide, while other topics focus on creating an environment for developed applications.
 
 Creating Environments usually involves the following four steps:
+
 **1. Creating an image**
 
 **2. Pushing the image to a registry**
