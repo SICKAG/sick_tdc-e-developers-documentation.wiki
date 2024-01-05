@@ -7,7 +7,7 @@ This is the code documentation for the examples created without using the hardwa
 * [RS-232](#5-rs-232)
 * [RS-4xx](#6-rs-4xx)
 * [1-Wire](#7-1wire)
-* [Accelerometer / Magnetometer (ACC/MAG)](#8-acc-mag)
+* [Accelerometer / Magnetometer (ACC/MAG)](#8-accelerometer-magnetometer)
 * [Bluetooth](#9-bluetooth)
 
 Examples are created in Python and Go, and mostly also contain a Node-RED example of the same functionalities as reference.
