@@ -253,11 +253,11 @@ The **service** that needs to be installed is `diodirect`. For it to run, an ima
 
 # 5. Setting up MySQL Environment
 
-## 4.1. Creating Environment
+## 5.1. Creating Environment
 
 A MySql environment is created for the purpose of storing and retrieving data to and from SQL data tables. To set up the database environment, an existing _MySql_ database Docker image is used and then modified for the purpose of running specific application that require added functionalities. The original image that is created by **x11tete11x** and is located [here](https://hub.docker.com/layers/x11tete11x/arm32v7-mysql/latest/images/sha256-84763d25ccc9e63aae3247d5eae8cb4042ed048a03c378d7b167125a9f978beb?context=explore).
 
-### 4.1.1. Creating an Image
+### 5.1.1. Creating an Image
 
 The image for the MySql Environment has already been created by the original author, though the image needs a few adjustments to ensure compatibility with multiple programs. We also want to import created databases and tables without the need to manually create them inside the TDC-E's `mysql` environment. Thus, we build another Dockerfile from the pre-existing image.
 
@@ -288,7 +288,7 @@ RUN echo './init.sh &' >> /entrypoint.sh
 RUN echo 'exec "$@"' >> /entrypoint.sh
 ```
 
-### 4.1.2. Building and Pushing the Image
+### 5.1.2. Building and Pushing the Image
 
 The file should now be built and pushed to a registry, so that it can be pulled from another device. The best way is writing a .bat file which will use the commands `build` and `push` to a certain address. You can also run the first two commands separately in a terminal, without the need of creating a .bat file.
 
@@ -300,7 +300,7 @@ timeout /t 30
 
 Make sure the registries in `docker build` and `docker push` have the same name. Wait for a few moments for the image to build and then push the image to the specified registry. If an error occurs, it is most likely due to the environment setup in the Dockerfile or a service that can't be reached.
 
-### 4.1.3. Pulling the Image
+### 5.1.3. Pulling the Image
 
 To provide an image to the Docker container, the image needs to be locally stored on the TDC-E. An easy way to pull the image is logging into the TDC-E, then writing the following line:
 
@@ -308,7 +308,7 @@ To provide an image to the Docker container, the image needs to be locally store
 
 Wait until the file is pulled, then proceed to the next step.
 
-### 4.1.4. Providing a Container for the Image
+### 5.1.4. Providing a Container for the Image
 
 To assign the created image to a container, a **docker-compose.yml file** is created. The structure of the file is as following:
 
@@ -338,10 +338,10 @@ docker compose up [OPTIONS] [SERVICE...]
 
 Run this command in the TDC-E's terminal in the same folder as your **docker-compose.yml** file. The container and, by extension, your application, should now start running.
 
-## 4.2. File Breakdown
+## 5.2. File Breakdown
 
 In this section, a detailed breakdown of the Dockerfile and docker-compose.yml for Go will be provided.
-### 4.2.1. Dockerfile
+### 5.2.1. Dockerfile
 
 The Dockerfile for the image is the following:
 
@@ -357,7 +357,7 @@ RUN echo 'exec "$@"' >> /entrypoint.sh
 
 The _Dockerfile_ is created by importing the aforementioned image by `x11tete11x` and copying a _init.sh_ file from the same directory as the _Dockerfile._ The `exec "$@"` line is moved to the end of the file so that the program doesn't end before the databases are added, and the _init.sh_ file is run in the background.
 
-### 4.2.2. Docker-compose.yml
+### 5.2.2. Docker-compose.yml
 
 The image in question is the following:
 
@@ -385,7 +385,7 @@ The service that the docker-compose.yml sets up is `mysql-db`. It uses the previ
 
 Finally, it runs the command `command: ['mysqld', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci','--default-time-zone=+04:00']`. The first command, `mysqld`, runs `mysql`. The second option sets the character set to `utf8mb4` and the third sets the collation server to `utf8mb4_unicode_ci`. Lastly, if the time zone needs to be changed or modified due to some circumstances, one can add a parameter specifying the change in time (in this case, `+04:00`).
 
-## 4.3. Accessing Databases
+## 5.3. Accessing Databases
 
 After starting the container, the database is running on port 3306 and can communicate with programs and services. Databases can be accessed using the following parameters (where schema is optional):
 
