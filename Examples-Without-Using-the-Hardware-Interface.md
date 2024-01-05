@@ -89,9 +89,39 @@ func main() {
 It's important to note that the GPIO pin 496 is specifically made for the pin labeled A. Pins with different labels will have different address and can be read from the **PWR+AIN/DIO cable** diagram or the **How to use Digital-I/O blocks** manual. 
 
 ## 2. Analog Inputs
-[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/analog-input/restapi-websocket/go/worksp)
+[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/analog-input/direct/go/worksp)
 
-[Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/analog-input/restapi-websocket/node-red)
+This part of the documentation describes directly accessing current AIN values in raw and scaled format in both voltage and current mode. 
+
+The program functions as follows: it executes three consecutive commands, then calculates the value of the voltage and prints out the result infinitely, writing the new value of the current voltage into the terminal each second.
+
+The following commands are used to access needed parameters:
+
+* `cat /sys/bus/iio/devices/iio:device1/in_voltage5_raw`
+* `cat /sys/bus/iio/devices/iio:device1/in_voltage5_scale`
+
+The first command reads the current raw value of the voltage.
+
+The path to the values change depending on the _AIN_ used as the _Output_. For `AIN_F` used in the program, the value can be found in `voltage5`. This means that the raw voltage will be found at `in_voltage5_raw`, the offset at `in_voltage5_offset`, the scale at `in_voltage5_scale` and so on. The format of the files is `in_voltageN_X`, where `N` is in range `from 0 to 7`. Below is a table of _AINs_ and their corresponding number.
+
+
+<html>
+<body>
+<!--StartFragment-->
+AIN | Corresponding Number
+-- | --
+AIN_A | 0
+AIN_B | 1
+AIN_C | 2
+AIN_D | 3
+AIN_E | 4
+AIN_F | 5
+INT_5V | 6
+VIN | 7
+
+<!--EndFragment-->
+</body>
+</html>
 
 
 ## 3. CAN
@@ -142,3 +172,14 @@ It's important to note that the GPIO pin 496 is specifically made for the pin la
 The examples described here have been implemented as simple code snippets to demonstrate the usage of the described interfaces. Still, even with more complicated application needs, often times the same techniques are used, so it is beneficial to take a look at the way they work. Since most of the data is fetched from websockets and/or REST APIs, the process will mostly look the same each time one works with fetching and storing data this way, with differences in data structure and usage logic.
 
 Make sure to check out [TDC-E Configuration](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Configuration) to set up your working environment properly before implementing the described logic. Happy coding!
+| AIN | Corresponding Number |
+|-----|----------------------|
+| AIN_A | 0 |
+| AIN_B | 1 |
+| AIN_C | 2 |
+| AIN_D | 3 |
+| AIN_E | 4 |
+| AIN_F | 5 |
+| INT_5V | 6 |
+| VIN | 7 |
+
