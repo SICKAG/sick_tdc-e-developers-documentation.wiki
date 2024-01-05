@@ -586,10 +586,12 @@ Additionally, to set multiple markers onto the map instead of one, the nameset n
 
 [Go Sending and Receiving Messages](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/modem/messageHandling)
 
+[Node-RED Sending and Receiving Messages](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/modem/messageHandling/node-red)
+
 In this section, working with the modem of the TDC-E will be described. There are two applications to go through - one is used to fetch the current details and statistics of the modem, while another is used to send and receive messages to and from the modem.
 
 ## 5.1. Details and Statistics
- In this section, the application written in _Go_ for fetching **details** and **statistics** from the modem will be discussed. Please note that **both** services are of the same structure and contact the same server for fetching data, with the only differences being the addresses and return types of the REST APIs. Following that, a**ny other GET REST API call can be implemented changing only those parameters**.
+In this section, the application written in _Go_ for fetching **details** and **statistics** from the modem will be discussed. Please note that **both** services are of the same structure and contact the same server for fetching data, with the only differences being the addresses and return types of the REST APIs. Following that, a**ny other GET REST API call can be implemented changing only those parameters**.
 
 It is important to note that the modem data is fetched from TDC-E's [Swagger UI](http://192.168.0.100/devicemanager/swagger/index.html), and thus any call made to the server needs to be authorized. Authorization is done with **OAuth2.0**, so before making any REST API call, firstly a token needs to be generated.
 
@@ -694,7 +696,23 @@ func MakeROPCRequest(urlConn string, accessToken string) []byte {
 }
 ```
 
-This function creates a `httpClient`, makes a `GET` request to the specified URL without offering additional data, sets the authorization token to the value that was passed to it, then processes the request. The response body is read and returned before the process is repeated.In this section, the application written in Go for fetching details and statistics from the modem will be discussed. Please note that both services are of the same structure and contact the same server for fetching data, with the only differences being the addresses and return types of the REST APIs. Following that, any other GET REST API call can be implemented changing only those parameters.It is important to note that the modem data is fetched from TDC-E's [Swagger UI](http://192.168.0.100/devicemanager/swagger/index.html), and thus any call made to the server needs to be authorized. Authorization is done with OAuth2.0, so before making any REST API call, firstly a token needs to be generated.To that end, the program starts with creating two wait groups, and two goroutines, light-weight threads that handle specific tasks. One fetches an access token, while the other fetches modem data.The first goroutine calls the setToken() function. This function is implemented the following way:func setToken() {
+This function creates a `httpClient`, makes a `GET` request to the specified URL without offering additional data, sets the authorization token to the value that was passed to it, then processes the request. The response body is read and returned before the process is repeated.
+
+## 5.2. Sending and Receiving Messages
+
+In this section, programs for receiving and sending SMS messages written in the _Go_ and _Node-RED_ programming languages will be described. Firstly, we describe the program implementation in _Go._ Secondly, we provide a _Node-RED_ solution for the problem of sending and receiving SMS messages.
+
+**_NOTE:_** _The TDC-E stores the sent messages on the inserted SIM card, which means that the memory size is the same as the card's memory size._
+
+### 5.2.1. Sending and Receiving Messages (Go)
+In this section, the _Go_ programming language will be used to implement modem communication. This application requires two SIM cards - one inside the TDC-E, and one on any other device which can send SMS messages. The device's number needs to be known and inserted as a parameter into the code.
+
+As was the case in the previous details and statistics fetching application, the program relies on TDC-E's [Swagger UI](http://192.168.0.100/devicemanager/swagger/index.html), which requires **OAuth2.0** authorization for data access. The program is thus implemented using 3 goroutines - one fetches the access token from _Swagger_ by providing required parameters in the related `params.json` file, one fetches a list of all messages the modem received every second, while another goroutine posts a message to the modem every 10 seconds.
+
+**The first goroutine** functions in the same way as described in the example above. It sends a `POST` request to the server, reads the received response body, then returns the access token string. This string will be used in further data processing, so it is required for proceeding with the program. If one is fetched, the routine sleeps for 59 minutes since the token expires in 60 minutes. Otherwise, it keeps trying to fetch the data until successful since it is implemented in an infinite for loop.
+
+```go
+func setToken() {
 	for {
 		token = o2.Authorize()
 		/* Sleep for 59 minutes before reset */
@@ -702,28 +720,13 @@ This function creates a `httpClient`, makes a `GET` request to the specified URL
 			time.Sleep(59 * time.Minute)
 		}
 	}
-}An access token of the string type is stored into a token variable after fetching its value with the function Authorize(), implemented in the request.go file which uses the golang.org/x/oauth2 package for working with OAuth2.0. If the token is fetched correctly, this goroutine sleeps for 59 minutes before restarting in an infinite for loop. This is done so that the token is fetched continuously if fetching fails, since the program cannot continue with details and statistics data fetching if there is no token, and would return an Unauthorized failure code.NOTE: The 59 minute interval stems from the fact that the received token expires every 60 minutes. And thus needs to be fetched anew.The Authorize() function firstly fetches configuration data written to the attached params.json file. The file is read to set the needed OAuth2.0 parameters:ClientIdClientSecretTokenURLIt additionally sets the following parameters:UsernamePasswordNOTE: The configured parameters are identical to the parameters set up for the [SICK WebDash](http://192.168.0.100/).This data is then used for creating a POST request. A client needs to be established, a request needs to be made by setting the method (POST), the TokenURL and data to encode, and a header for content type is set. Additionally, basic authentication is set by providing the ClientID and ClientSecret.httpClient := &http.Client{}
-req, err := http.NewRequest("POST", cfg.Endpoint.TokenURL, strings.NewReader(data.Encode()))
-req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-req.SetBasicAuth(cfg.ClientID, cfg.ClientSecret)The response is then set by running httpClient.Do(req). If the token fetching was unsuccessfully completed in any way, the function returns an empty string and the error message is printed, and the process is repeated. Otherwise, the response body is read, parsed to a variable and the access token value is extracted from it.We are now authorized for the next 60 minutes and can proceed with making REST API calls. The second goroutine fetches all modem data. Firstly, it makes a request for details, then it makes a request for statistics of the ppp0 modem.func fetchData() {
-	for {
-		if token != "" {
-			fetchModemData()
-			fmt.Printf("Received data: %v\n", modfull)
-			fmt.Printf("Received data: %v\n", modstat)
-			time.Sleep(time.Second)
-		}
-	}
-}This function runs in an infinite loop and fetches and prints both details and statistics, before sleeping for a second. It does so by calling fetchModemData().func fetchModemData() {
-	err := json.Unmarshal(o2.MakeROPCRequest("http://192.168.0.100/devicemanager/api/v1/networking/modem/ppp0/details", token), &modfull)
-	if err != nil {
-		handleError(err)
-	}
-	err = json.Unmarshal(o2.MakeROPCRequest("http://192.168.0.100/devicemanager/api/v1/networking/modem/ppp0/statistics", token), &modstat)
-	if err != nil {
-		handleError(err)
-	}
-}NOTE: If ppp0 is not your device name, change the call address by writing its name in the place of ppp0. The structure of the REST APIs has been shown in the previous sections.MakeROPCRequest() is another function implemented in the request.go file. For parameters, it takes the call address and the previously generated token. This function is called in relation to json.Unmarshal(), which parses JSON encoded data and stores the result in a variable pointed at. The variables in question need to be a type that corresponds to the JSON object that is returned so that the values can be mapped neatly. To that end, new struct types are created to match the structure of the JSON for both modem details and statistics.func MakeROPCRequest(urlConn string, accessToken string) []byte {
+}
+```
+
+**The second goroutine** fetches SMS messages from the specified modem (set to `ppp0`). It does so using the function `MakeROPCRequest()` with the URL `http://192.168.0.100/devicemanager/api/v1/networking/modem/ppp0/sms/messages` and fetched access token as parameters. This function is called from the attached `request.go` package.
+
+```go
+func MakeROPCRequest(urlConn string, accessToken string) []byte {
 	httpClient := &http.Client{}
 	req, err := http.NewRequest("GET", urlConn, nil)
 	if err != nil {
@@ -742,4 +745,267 @@ req.SetBasicAuth(cfg.ClientID, cfg.ClientSecret)The response is then set by runn
 		return nil
 	}
 	return responseBody
-}This function creates a httpClient, makes a GET request to the specified URL without offering additional data, sets the authorization token to the value that was passed to it, then processes the request. The response body is read and returned before the process is repeated.
+}
+```
+
+This function creates a new `http.Client` and creates a `GET` request to the specified `URL`, adding the sent `accessToken` parameter to the header for resource authorization. The client then processes the request and reads the response body it receives from the server, returning the read object.
+
+The message is parsed into a `modemMsg` variable which is of the following structure:
+
+```go
+type modemMsg struct {
+	Index   int    `json:"index"`
+	Sender  string `json:"sender"`
+	Content string `json:"content"`
+	Time    string `json:"time"`
+	Pdu     string `json:"pdu"`
+}
+```
+
+The message sent from the server has an index field, contains the sender's phone number, the content that was sent to the device, the timestamp of the event and the PDU of the messaging. The server returns an array of SMS objects that are then stored in a `modemMsg` variable.
+
+```go
+err := json.Unmarshal(o2.MakeROPCRequest("http://192.168.0.100/devicemanager/api/v1/networking/modem/ppp0/sms/messages", token), &msg)
+```
+
+This message is then printed. This process is repeated every two seconds, meaning that all modem messages are displayed by calling the REST API each 2 seconds.
+
+\*\*_NOTE:_\*\*\_ For a message to appear in the list of message objects, the modem first needs to be sent a message. This can be done with any device with a SIM that can send messages by sending a message addressed to the TDC-E's SIM's phone number.\_
+
+**The third goroutine** is used for posting SMS messages to a specified SIM number, and is done only once. This goroutine calls the `postMessage()` function to complete its assigned task. The function is implemented as below:
+
+```go
+func postMessage() {
+	time.Sleep(5 * time.Second)
+	if token != "" {
+		// insert phone number here
+		phoneNumber := "+XXXXXXXXXXXX"
+		content := "hello world"
+		url := "http://192.168.0.100/devicemanager/api/v1/networking/modem/ppp0/sms/messages"
+
+		// setting values
+		var poster postMsg
+		poster.PhoneNumber = phoneNumber
+		poster.Content = content
+
+		// setting up a JSON object from created object
+		jsonData, err := json.Marshal(poster)
+		if err != nil {
+			handleError(err)
+		}
+		o2.PostROPCMessage(url, token, jsonData)
+	} else {
+		fmt.Println("Token wasn't fetched. Try again.")
+	}
+}
+```
+
+Upon entering the `postMessage()` function, the service is first told to sleep for 5 seconds as assurance that the access token is fetched before the continuation of the message posting. If the token is still an empty string, the function types that the token isn't fetched and the function will exit. If the token has been fetched successfully, a `phoneNumber`, `content`, and `url` variables are initialized.
+
+**_NOTE:_** _The `phoneNumber` variable in the code is a placeholder. To send the message to a SIM device, change the variable to the corresponding number._
+
+A variable `poster` is then created and parameters are set before it is parsed into a `JSON` object. This object is then sent to the SIM with the specified phone number through the `PostROPCMessage()` function located inside the `request.go` package.
+
+Find the implementation of this function below.
+
+```go
+func PostROPCMessage(url string, accessToken string, msg []byte) {
+	var err error
+
+	httpClient := &http.Client{}
+	req, err := http.NewRequest("POST", url, bytes.NewBuffer(msg))
+	if err != nil {
+		fmt.Println("Error preparing request: ", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+accessToken)
+
+	res, err := httpClient.Do(req)
+	if err != nil {
+		fmt.Println("Cannot process request: ", err)
+	}
+	defer res.Body.Close()
+
+	if res.StatusCode == 200 {
+		fmt.Println("Message successfuly sent!")
+	} else {
+		fmt.Printf("Message could not be sent. Status code: %d\n", res.StatusCode)
+		fmt.Println("response Headers:", res.Header)
+		body, _ := io.ReadAll(res.Body)
+		fmt.Println("response Body:", string(body))
+	}
+}
+```
+
+This function creates a new `http.Client` and calls a new `POST` request, providing the correct URL and message parameter. Headers for _Content-Type_ and _Authorization_ are set. Then, the client processes the request. If the status code is `200`, the program print that the message was successfully sent.
+
+If the phone number was inserted correctly, the device the modem is sending to should now **receive the message** set in the program. Otherwise, the application print out the received status code, headers and body.
+
+The goroutine is then closed, and the program continues to fetch the data.In this section, the Go programming language will be used to implement modem communication. This application requires two SIM cards - one inside the TDC-E, and one on any other device which can send SMS messages. The device's number needs to be known and inserted as a parameter into the code.As was the case in the previous details and statistics fetching application, the program relies on TDC-E's [Swagger UI](http://192.168.0.100/devicemanager/swagger/index.html), which requires OAuth2.0 authorization for data access. The program is thus implemented using 3 goroutines - one fetches the access token from Swagger by providing required parameters in the related params.json file, one fetches a list of all messages the modem received every second, while another goroutine posts a message to the modem every 10 seconds.
+
+The first goroutine functions in the same way as described in the example above. It sends a POST request to the server, reads the received response body, then returns the access token string. This string will be used in further data processing, so it is required for proceeding with the program. If one is fetched, the routine sleeps for 59 minutes since the token expires in 60 minutes. Otherwise, it keeps trying to fetch the data until successful since it is implemented in an infinite for loop.
+
+```go
+func setToken() {
+	for {
+		token = o2.Authorize()
+		/* Sleep for 59 minutes before reset */
+		if token != "" {
+			time.Sleep(59 * time.Minute)
+		}
+	}
+}
+```
+
+The second goroutine fetches SMS messages from the specified modem (set to ppp0). It does so using the function MakeROPCRequest() with the URL http://192.168.0.100/devicemanager/api/v1/networking/modem/ppp0/sms/messages and fetched access token as parameters. This function is called from the attached request.go package.
+
+```go
+func MakeROPCRequest(urlConn string, accessToken string) []byte {
+	httpClient := &http.Client{}
+	req, err := http.NewRequest("GET", urlConn, nil)
+	if err != nil {
+		return nil
+	}
+	req.Header.Set("Authorization", "Bearer "+accessToken)
+
+	resp, err := httpClient.Do(req)
+	if err != nil {
+		return nil
+	}
+	defer resp.Body.Close()
+
+	responseBody, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil
+	}
+	return responseBody
+}
+```
+
+This function creates a new http.Client and creates a GET request to the specified URL, adding the sent accessToken parameter to the header for resource authorization. The client then processes the request and reads the response body it receives from the server, returning the read object.The message is parsed into a modemMsg variable which is of the following structure:
+
+```go
+type modemMsg struct {
+	Index   int    `json:"index"`
+	Sender  string `json:"sender"`
+	Content string `json:"content"`
+	Time    string `json:"time"`
+	Pdu     string `json:"pdu"`
+}
+```
+
+The message sent from the server has an index field, contains the sender's phone number, the content that was sent to the device, the timestamp of the event and the PDU of the messaging. The server returns an array of SMS objects that are then stored in a modemMsg variable.
+
+```go
+err := json.Unmarshal(o2.MakeROPCRequest("http://192.168.0.100/devicemanager/api/v1/networking/modem/ppp0/sms/messages", token), &msg)
+```
+
+This message is then printed. This process is repeated every two seconds, meaning that all modem messages are displayed by calling the REST API each 2 seconds.**NOTE:**_ For a message to appear in the list of message objects, the modem first needs to be sent a message. This can be done with any device with a SIM that can send messages by sending a message addressed to the TDC-E's SIM's phone number._The third goroutine is used for posting SMS messages to a specified SIM number, and is done only once. This goroutine calls the postMessage() function to complete its assigned task. The function is implemented as below:
+
+
+```go
+func postMessage() {
+	time.Sleep(5 * time.Second)
+	if token != "" {
+		// insert phone number here
+		phoneNumber := "+XXXXXXXXXXXX"
+		content := "hello world"
+		url := "http://192.168.0.100/devicemanager/api/v1/networking/modem/ppp0/sms/messages"
+
+		// setting values
+		var poster postMsg
+		poster.PhoneNumber = phoneNumber
+		poster.Content = content
+
+		// setting up a JSON object from created object
+		jsonData, err := json.Marshal(poster)
+		if err != nil {
+			handleError(err)
+		}
+		o2.PostROPCMessage(url, token, jsonData)
+	} else {
+		fmt.Println("Token wasn't fetched. Try again.")
+	}
+}
+```
+
+Upon entering the `postMessage()` function, the service is first told to sleep for 5 seconds as assurance that the access token is fetched before the continuation of the message posting. If the token is still an empty string, the function types that the token isn't fetched and the function will exit. If the token has been fetched successfully, a `phoneNumber`, `content`, and `url` variables are initialized.
+
+**_NOTE:_** _The `phoneNumber` variable in the code is a placeholder. To send the message to a SIM device, change the variable to the corresponding number._
+
+A variable `poster` is then created and parameters are set before it is parsed into a `JSON` object. This object is then sent to the SIM with the specified phone number through the `PostROPCMessage()` function located inside the `request.go` package.
+
+Find the implementation of this function below.
+
+```go
+func PostROPCMessage(url string, accessToken string, msg []byte) {
+	var err error
+
+	httpClient := &http.Client{}
+	req, err := http.NewRequest("POST", url, bytes.NewBuffer(msg))
+	if err != nil {
+		fmt.Println("Error preparing request: ", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+accessToken)
+
+	res, err := httpClient.Do(req)
+	if err != nil {
+		fmt.Println("Cannot process request: ", err)
+	}
+	defer res.Body.Close()
+
+	if res.StatusCode == 200 {
+		fmt.Println("Message successfuly sent!")
+	} else {
+		fmt.Printf("Message could not be sent. Status code: %d\n", res.StatusCode)
+		fmt.Println("response Headers:", res.Header)
+		body, _ := io.ReadAll(res.Body)
+		fmt.Println("response Body:", string(body))
+	}
+}
+```
+
+This function creates a new `http.Client` and calls a new `POST` request, providing the correct URL and message parameter. Headers for _Content-Type_ and _Authorization_ are set. Then, the client processes the request. If the status code is `200`, the program print that the message was successfully sent.
+
+If the phone number was inserted correctly, the device the modem is sending to should now **receive the message** set in the program. Otherwise, the application print out the received status code, headers and body.
+
+The goroutine is then closed, and the program continues to fetch the data.
+
+### 5.2.2. Sending and Receiving Messages (Node-RED)
+
+In this section, a program with a similar function will be implemented using _Node-RED_. The flow that will be used for this functionality looks the following:
+
+For the application to work, the following nodes are required:
+
+* an `inject` node
+* an `oauth2` node (`node-red-contrib-oauth2`)
+* a `function` node
+* a `http request` node
+* a `json` node
+* a `debug` node
+
+First, we will discuss fetching messages that were sent to the TDC-E's modem. To do so, the `GET SMS` group inside the flow is used. to start the message fetch, use the `inject` node labeled `timestamp`. This message will send a request for an `oauth2` token with the grant type _Password,_ providing the _Acess Token URL, username, password, Client Id_ and _Client Secret_ parameters to do so. The access token is extracted in the `get-msgs` function and an `authorization` header is set.
+
+An `http request` with the `GET` method is then sent to the specified `URL`, and the server returns an array of `json` objects that contain the messages sent to the modem. Those are then displayed in the `debug` panel on the right side of the screen.
+
+For sending an SMS to another device, the `SEND SMS` group inside the flow is used. The `inject` node and `oauth2` node are identical to the nodes described above. The `set-msg-parameters` function is important to note.
+
+```javascript
+var token = msg.oauth2Response.access_token;
+// insert phone number here
+var phoneNumber = "+XXXXXXXXXXXX";
+
+msg.headers = {
+    "authorization": "Bearer " + token,
+    "Content-Type": "application/json",
+    "accept": "*/*"
+};
+msg.payload = {
+    "phoneNumber":phoneNumber,
+    "content":"hello world"
+};
+return msg;
+```
+
+This is the implementation of this function. For it to work. The token is extracted from the `oAuth2Response`, and a phone number of the device you want to send a message to needs to be provided here. Authorization, Content-type and Acceptance headers are set, and then a `msg.payload` is created. This payload will be sent in the **body** of our `POST` request made to the modem. It needs to contain a valid phone number and SMS content, which will be the message body. A `POST` request will then be sent to the address `http://192.168.0.100/devicemanager/api/v1/networking/modem/ppp0/sms/messages`. The device with the corresponding phone number should now receive a message with the same text as what was written in the program.
