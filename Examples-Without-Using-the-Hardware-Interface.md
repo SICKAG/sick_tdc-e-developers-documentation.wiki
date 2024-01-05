@@ -56,15 +56,13 @@ def execute(cmd):
 
 The `execute()` function takes a command specified in the script and uses the `subprocess` module to check the output of the command that is executed, then prints the output of the console. In case of an error, it prints the error.
 
-**_NOTE:_** _The file structure of the TDC-E specifies specific paths for individual **gpios**. Consult the manual linked above for working with your desired DIO._
+**_NOTE:_** _The file structure of the TDC-E specifies specific paths for individual **gpios**. It's important to note that the GPIO pin 496 is specifically made for the pin labeled A. Pins with different labels will have different address and can be read from the **PWR+AIN/DIO cable** diagram or the **How to use Digital-I/O blocks** manual._
 
 Other commands can be given to the `execute()` function. For example, reading the **gpio** value of pin **A** would require the following command:
 
 ```python
 cat /sys/class/gpio/gpio496/value
 ```
-
-It's important to note that the GPIO pin 496 is specifically made for the pin labeled A. Pins with different labels will have different address and can be read from the **PWR+AIN/DIO cable** diagram or the **How to use Digital-I/O blocks** manual. 
 
 ### 1.2. Direct Access to DIO (Go)
 
