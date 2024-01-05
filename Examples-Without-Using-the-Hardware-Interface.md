@@ -231,25 +231,6 @@ The command line can also be changed to specify which CAN is used. If using `can
 
 This GPS application uses both websockets and direct access to work with GPS data. In this section, the entire application will be shown and described to show a good example of what a GPS application in Node-RED can do, but in the [examples](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples) folder, there are two files which you can go through. The first one, called `flows (40).json` is the application in its entirety, while the second one, `gps-raw-focus.json`, is used to show the focus on the raw GPS fetching, as this is the part that implements direct TDC data access.
 
-The application provides the ability to check raw data messages as they are received to check additional parameters of the geolocation data and display simplified objects on the map.
-
-The raw format of the incoming NMEA messages feature these headers:
-
-* GNRMC
-* GNGSA
-* GPGSV
-* GLGSV
-* GNVTG
-* GNTXT
-
-To receive the objects, an _exec_ function is used.
-
-It starts the service for fetching the current geolocation and searches the fetched string by selecting the current message. The output is generated while the command is running (_spawn mode_). For added logging, the exit code and potential error messages _debug_ nodes are added to the _exec_ node.
-
-When the message reaches `[CR][LF]`, which indicates the end of a NMEA message, the string is joined and split by `\r\n` and the output is cleaned. Raw output can be viewed with the debug node. The raw output is sent to a web socket which is set to listen on [ws://192.168.0.100:1880/ws/gps](ws://192.168.0.100:1880/ws/gps). Data is sent continuously by checking the _Inject once after X seconds_ option on the _inject_ node.
-
-Below is an image of the output of the RAW format of the incoming NMEA messages. For the view, _Google Chrome's_ [Web Socket Test Client](https://chrome.google.com/webstore/detail/websocket-test-client/fgponpodhbmadfljofbimhhlengambbn?hl=de) was used.
-
 The application provides the ability to check raw data messages as they are received to check additional parameters of the geolocation data and display simplified objects on the map. The raw format of the incoming NMEA messages feature these headers:
 
 * GNRMC
@@ -273,7 +254,7 @@ When the message reaches [CR][LF], which indicates the end of a NMEA message, th
 
 Below is an image of the output of the RAW format of the incoming NMEA messages. For the view, Google Chrome's [Web Socket Test Client](https://chrome.google.com/webstore/detail/websocket-test-client/fgponpodhbmadfljofbimhhlengambbn?hl=de) was used.
 
-![rawformatex.PNG](uploads/81cc241b2c7ec876d31a845ac4ad9eb9/rawformatex.PNG)
+![rawformatex](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/7e2eebf3-e073-459e-af19-7d12fc5458f4)
 
 The web socket can also request data. When an object is added, the program is configured to receive the message by listening on the same socket, generating an output in the _Debug_ tab.
 
