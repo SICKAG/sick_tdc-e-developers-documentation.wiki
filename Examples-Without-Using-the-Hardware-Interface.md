@@ -226,10 +226,75 @@ So as to show the data in the terminal, the program fetches the first ten messag
 The command line can also be changed to specify which CAN is used. If using `can0`, the command can be replaced with `candump can0`. If using `can1`, it can be replaced with `candump can1`.
 
 ## 4. GPS
-[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/gps/http/worksp)
 
-[Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/examples/gps/http/flows%20(39).json)
+[Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/gps/raw_data)
 
+This GPS application uses both websockets and direct access to work with GPS data. In this section, the entire application will be shown and described to show a good example of what a GPS application in Node-RED can do, but in the [examples](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples) folder, there are two files which you can go through. The first one, called `flows (40).json` is the application in its entirety, while the second one, `gps-raw-focus.json`, is used to show the focus on the raw GPS fetching, as this is the part that implements direct TDC data access.
+
+The application provides the ability to check raw data messages as they are received to check additional parameters of the geolocation data and display simplified objects on the map.
+
+The raw format of the incoming NMEA messages feature these headers:
+
+* GNRMC
+* GNGSA
+* GPGSV
+* GLGSV
+* GNVTG
+* GNTXT
+
+To receive the objects, an _exec_ function is used.
+
+It starts the service for fetching the current geolocation and searches the fetched string by selecting the current message. The output is generated while the command is running (_spawn mode_). For added logging, the exit code and potential error messages _debug_ nodes are added to the _exec_ node.
+
+When the message reaches `[CR][LF]`, which indicates the end of a NMEA message, the string is joined and split by `\r\n` and the output is cleaned. Raw output can be viewed with the debug node. The raw output is sent to a web socket which is set to listen on [ws://192.168.0.100:1880/ws/gps](ws://192.168.0.100:1880/ws/gps). Data is sent continuously by checking the _Inject once after X seconds_ option on the _inject_ node.
+
+Below is an image of the output of the RAW format of the incoming NMEA messages. For the view, _Google Chrome's_ [Web Socket Test Client](https://chrome.google.com/webstore/detail/websocket-test-client/fgponpodhbmadfljofbimhhlengambbn?hl=de) was used.
+
+The application provides the ability to check raw data messages as they are received to check additional parameters of the geolocation data and display simplified objects on the map. The raw format of the incoming NMEA messages feature these headers:
+
+* GNRMC
+* GNGSA
+* GPGSV
+* GLGSV
+* GNVTG
+* GNTXT
+
+To receive the objects, an exec function is used. It starts the service for fetching the current geolocation and searches the fetched string by selecting the current message. The output is generated while the command is running (spawn mode). For added logging, the exit code and potential error messages debug nodes are added to the exec node.
+
+To fetch the GPS data, the following command is used:
+
+```javascript
+cat /dev/ttymxc6
+```
+
+In short, this command reads everything that is on the location of `/dev/ttymxc6` on the TDC-E device, which happens to be the file into which GPS data is received and saved to.
+
+When the message reaches [CR][LF], which indicates the end of a NMEA message, the string is joined and split by \r\n and the output is cleaned. Raw output can be viewed with the debug node. The raw output is sent to a web socket which is set to listen on ws://192.168.0.100:1880/ws/gps. Data is sent continuously by checking the Inject once after X seconds option on the inject node.
+
+Below is an image of the output of the RAW format of the incoming NMEA messages. For the view, Google Chrome's [Web Socket Test Client](https://chrome.google.com/webstore/detail/websocket-test-client/fgponpodhbmadfljofbimhhlengambbn?hl=de) was used.
+
+![rawformatex.PNG](uploads/81cc241b2c7ec876d31a845ac4ad9eb9/rawformatex.PNG)
+
+The web socket can also request data. When an object is added, the program is configured to receive the message by listening on the same socket, generating an output in the _Debug_ tab.
+
+Another feature of this program is reading specific data from different kinds of objects, turning them into JSON format and showing them on a map. All raw data can be extracted from the objects if the NMEA message format is known. As a sample, latitude and longitude was extracted from **GNGLL, GNRMC and GNGGA** NMEA messages. This is done in the _get-lat-long_ function.
+
+This function splits the NMEA message by the ',' separator, creating an array of values whose length depends on the NMEA message type. The function then checks the first value in the array, which contains the message header, to check what kind of message the object is. JSON objects are created depending on the switch statement's cases.
+
+As previously mentioned, the program currently created extract longitude and latitude information and stores that information in a JSON object. An internal function called _createObject_ handles this. It takes in needed parameters, converts latitude and longitude formats from degrees/minutes to decimal degrees, then returns the finished JSON object.
+
+Raw latitude and longitude are stored in the following data format:
+
+* latitude: **ddmm.mmmmmmm** (0-7 decimal places)
+* longitude: **dddmm.mmmmmmm** (0-7 decimal places)
+
+The function also sets a global latitude and longitude variable. The state of the variables can be checked by a three-node segment in the code under the comment _'check variable state'._ if the timestamp is injected into the _check-global-long-lat_ function, the current state of the longitude and latitude variables will be printed out in an array in the _Debug_ tab.
+
+To expand the object information in the future, the switch statement and the _createObject_ function will need to be updated.
+
+Lastly, the JSON object is reformatted to fit the worldmap's criteria, a name is set to the object, and the object is subsequently shown on the _Worldmap_ on [http://192.168.0.100:1880/rawworldmap](http://192.168.0.100:1880/rawworldmap).
+
+It is important to note that the main program should not be run simultaneously with the raw data message view program, since the latter takes priority.
 
 ## 5. Modem
 [Go Details and Statistics](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/modem/data_stats)
