@@ -5,8 +5,7 @@ This is the code documentation for the examples created using the hardware inter
 * [Global Positioning System (GPS)](#4-gps)
 * [Modem](#5-modem)
 * [RS-232](#6-rs-232)
-* 1-Wire
-
+* [1-Wire](#7-1wire)
 
 Examples are created in Python and Go, and mostly also contain a Node-RED example of the same functionalities as reference.
 
@@ -1015,7 +1014,7 @@ This is the implementation of this function. For it to work. The token is extrac
 
 [Node-RED Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/examples/rs232/websocket/rs232.json)
 
-In this section, working with websockets, meaning fetching data from the TDC-E and sending data to the TDC-E device, will be described. Firstly, the implementation in the Go programming language will be shown. Next, the Node-RED application will be discussed.
+In this section, working with RS-232 websockets, meaning fetching data from the TDC-E and sending data to the TDC-E device, will be described. Firstly, the implementation in the Go programming language will be shown. Next, the Node-RED application will be discussed.
 
 ## 6.1. Working with Websockets (Go)
 
@@ -1110,3 +1109,125 @@ The Node-RED application works with the following nodes:
 It is a relatively simple application that listens to `ws://192.168.0.100:31768/ws/tdce/rs232/data` via the `websocket in` node, then sends that data to the `debug` node it is connected to, displaying the data in the right _Debug_ panel. All data that is sent to the websocket will be displayed here.
 
 Sending data to the websocket is implemented so that the `send-data` node is clicked. This node has a text message in its `msg.payload` property. The message is then sent to the `websocket in` node.
+
+# 7. 1Wire
+[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/1wire/websockets/go)
+
+[Node-RED Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/examples/1wire/websockets/1wire-data-info.json)
+
+In this section, working with websockets, meaning fetching data from the TDC-E and sending data to the TDC-E device, will be described. Firstly, the implementation in the _Go_ programming language will be shown. Next, the _Node-RED_ application will be discussed.
+
+## 6.1. Working with Websockets (Go)
+
+A simple _Go_ application was made to demonstrate working with 1-Wire by using websockets. The _Go_ program is comprised of a `main.go` file which server as the main application, and a `websocket.go` package that is set up to connect to, listen on a specified websocket.
+
+The `main.go` file has a main function that first makes a wait group that is used to create a _goroutine._ A websocket is opened using the following function:
+
+```go
+conn, err := websocket.OpenWebsocket("ws", "192.168.0.100:31768", "/ws/tdce/onewire/data")
+if err != nil {
+	fmt.Println("Error opening websocket: ", err)
+}
+defer conn.Close()
+```
+
+The websocket is opened with a default websocket dialer after the needed parameters are passed to a `url` object.
+
+```go
+func OpenWebsocket(scheme, host, path string) (*websocket.Conn, error) {
+        serverUrl := url.URL{
+		Scheme: scheme,
+		Host:   host,
+		Path:   path,
+	}
+        conn, _, err := websocket.DefaultDialer.Dial(serverUrl.String(), nil)
+	if err != nil {
+		log.Fatal("Error connecting to WebSocket: ", err)
+	}
+        return conn, nil
+}
+```
+
+The `defer conn.Close()` makes sure the connection closes after all operations that use this connection are done.
+
+A new goroutine is then established. It is implemented in an internal, nameless function and works with an infinite loop that fetches data from the websocket whose connection we opened.
+
+Below is the code for listening on a websocket. The following code fetches only the last message to be sent to the websocket, which is why it is implemented in a infinite for loop in the `main` package. This code receives a websocket connection to work with. The message is read with `ReadMessage()` available with the `github.com/gorilla/websocket` GitHub package and returns either the data in `[]byte` format or an error.
+
+```go
+func ListenOnWS(conn *websocket.Conn) ([]byte, error) {
+	_, message, err := conn.ReadMessage()
+	if err != nil {
+		log.Println("Error reading message: ", err)
+		return nil, err
+	}
+	return message, nil
+}
+```
+
+The code fetched from the websocket is then mapped to an array of variables of the following struct type:
+
+```go
+type Wire1 struct {
+	Family         interface{} `json:"Family"`
+	FamilyAsString string      `json:"FamilyAsString"`
+	FullPath       string      `json:"FullPath"`
+	Id             interface{} `json:"Id"`
+	IdAsString     string      `json:"IdAsString"`
+	LastSeenTime   string      `json:"LastSeenTime"`
+	DeviceDetails  string      `json:"DeviceDetails"`
+}
+```
+
+After that, the code then prints all items of the wire1 variable. This happens indefinitely, as it is set in an infinite for loop. See the complete function for this functionality below:
+
+```go
+for {
+		msg, err := websocket.ListenOnWS(conn)
+		if err != nil {
+			fmt.Println("Error fetching data: ", err)
+			return
+		}
+
+		/* 1wire object */
+		var wire1 []Wire1
+		err = json.Unmarshal(msg, &wire1)
+		if err != nil {
+			fmt.Println("Error decoding JSON: ", err)
+			return
+		}
+		for _, item := range wire1 {
+			fmt.Printf("Received object: %+v\n", item)
+		}
+}
+```
+
+## 6.2. Working with Websockets (Node-RED)
+
+The Node-RED application for fetching 1-Wire data works with the following nodes:
+
+* `websocket in`
+* `inject`
+* `debug`
+
+It is a relatively simple application that listens to `ws://192.168.0.100:31768/ws/tdce/onewire/data` via the `websocket in` node, then sends that data to the `debug` node it is connected to, displaying the data in the right _Debug_ panel. All data that is sent to the websocket will be displayed here.
+
+If the wire is connected correctly, a data object of the following structure should be sent to the _debug_ panel:
+
+```javascript
+Family: 0
+FamilyAsString: "10"
+Id: 0
+IdAsString: "000803676B81"
+FullPath: null
+LastSeenTime: "2023-09-19T08:22:09.0266736+00:00"
+DeviceDetails: "33.8"
+```
+
+The sensor temperature the device returns is the value of the `DeviceDetails` key and signifies a temperature of 33.8°C.
+
+# Final Thoughts
+
+The examples described here have been implemented as simple code snippets to demonstrate the usage of the described interfaces. Still, even with more complicated application needs, often times the same techniques are used, so it is beneficial to take a look at the way they work. Since most of the data is fetched from websockets and/or REST APIs, the process will mostly look the same each time one works with fetching and storing data this way, with differences in data structure and usage logic.
+
+Happy coding!
