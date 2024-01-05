@@ -3,7 +3,7 @@ This is the code documentation for the examples created using the hardware inter
 * [Analog Inputs (AIN)](#2-analog-inputs)
 * [Controller Area Network (CAN)](#3-can)
 * [Global Positioning System (GPS)](#4-gps)
-* Modem
+* [Modem](#5-modem)
 * RS-232
 * 1-Wire
 
@@ -581,3 +581,165 @@ To open the world map, go to [http://192.168.0.100:1880/worldmap](http://192.168
 
 Additionally, to set multiple markers onto the map instead of one, the nameset node can be changed. If the msg.payload.name is set to a string value, a single object will appear and change its position, but if it is set to e.g. timestamp by selecting another value from the drop-down menu, it will create a new marker for each object that arrives from the web socket.
 
+## 5. Modem
+[Go Details and Statistics](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/modem/data_stats)
+
+[Go Sending and Receiving Messages](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/modem/messageHandling)
+
+In this section, working with the modem of the TDC-E will be described. There are two applications to go through - one is used to fetch the current details and statistics of the modem, while another is used to send and receive messages to and from the modem.
+
+## 5.1. Details and Statistics
+ In this section, the application written in _Go_ for fetching **details** and **statistics** from the modem will be discussed. Please note that **both** services are of the same structure and contact the same server for fetching data, with the only differences being the addresses and return types of the REST APIs. Following that, a**ny other GET REST API call can be implemented changing only those parameters**.
+
+It is important to note that the modem data is fetched from TDC-E's [Swagger UI](http://192.168.0.100/devicemanager/swagger/index.html), and thus any call made to the server needs to be authorized. Authorization is done with **OAuth2.0**, so before making any REST API call, firstly a token needs to be generated.
+
+To that end, the program starts with creating two wait groups, and two goroutines, light-weight threads that handle specific tasks. One fetches an access token, while the other fetches modem data.
+
+The first goroutine calls the `setToken()` function. This function is implemented the following way:
+
+```go
+func setToken() {
+	for {
+		token = o2.Authorize()
+		/* Sleep for 59 minutes before reset */
+		if token != "" {
+			time.Sleep(59 * time.Minute)
+		}
+	}
+}
+```
+
+An access token of the `string` type is stored into a `token` variable after fetching its value with the function `Authorize()`, implemented in the `request.go` file which uses the `golang.org/x/oauth2` package for working with OAuth2.0. If the token is fetched correctly, this goroutine sleeps for 59 minutes before restarting in an infinite for loop. This is done so that the token is fetched continuously if fetching fails, since the program cannot continue with details and statistics data fetching if there is no token, and would return an _Unauthorized_ failure code.
+
+**_NOTE:_** _The 59 minute interval stems from the fact that the received token expires every 60 minutes. And thus needs to be fetched anew._
+
+The `Authorize()` function firstly fetches configuration data written to the attached `params.json` file. The file is read to set the needed `OAuth2.0` parameters:
+
+* `ClientId`
+* `ClientSecret`
+* `TokenURL`
+
+It additionally sets the following parameters:
+
+* `Username`
+* `Password`
+
+**_NOTE:_** _The configured parameters are identical to the parameters set up for the _[_SICK WebDash_](http://192.168.0.100/)_._
+
+This data is then used for creating a `POST` request. A `client` needs to be established, a `request` needs to be made by setting the method (`POST`), the `TokenURL` and data to encode, and a `header` for content type is set. Additionally, basic authentication is set by providing the `ClientID` and `ClientSecret`.
+
+```plaintext
+httpClient := &http.Client{}
+req, err := http.NewRequest("POST", cfg.Endpoint.TokenURL, strings.NewReader(data.Encode()))
+req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+req.SetBasicAuth(cfg.ClientID, cfg.ClientSecret)
+```
+
+The response is then set by running `httpClient.Do(req)`. If the token fetching was unsuccessfully completed in any way, the function returns an empty string and the error message is printed, and the process is repeated. Otherwise, the response body is read, parsed to a variable and the access token value is extracted from it.
+
+We are now authorized for the next 60 minutes and can proceed with making REST API calls. The second _goroutine_ fetches all modem data. Firstly, it makes a request for details, then it makes a request for statistics of the `ppp0` modem.
+
+```go
+func fetchData() {
+	for {
+		if token != "" {
+			fetchModemData()
+			fmt.Printf("Received data: %v\n", modfull)
+			fmt.Printf("Received data: %v\n", modstat)
+			time.Sleep(time.Second)
+		}
+	}
+}
+```
+
+This function runs in an infinite loop and fetches and prints both details and statistics, before sleeping for a second. It does so by calling `fetchModemData()`.
+
+```go
+func fetchModemData() {
+	err := json.Unmarshal(o2.MakeROPCRequest("http://192.168.0.100/devicemanager/api/v1/networking/modem/ppp0/details", token), &modfull)
+	if err != nil {
+		handleError(err)
+	}
+	err = json.Unmarshal(o2.MakeROPCRequest("http://192.168.0.100/devicemanager/api/v1/networking/modem/ppp0/statistics", token), &modstat)
+	if err != nil {
+		handleError(err)
+	}
+}
+```
+
+**_NOTE:_** _If `ppp0` is not your device name, change the call address by writing its name in the place of `ppp0`. The structure of the REST APIs has been shown in the previous sections._
+
+`MakeROPCRequest()` is another function implemented in the `request.go` file. For parameters, it takes the call address and the previously generated token. This function is called in relation to `json.Unmarshal()`, which parses `JSON` encoded data and stores the result in a variable pointed at. The variables in question need to be a type that corresponds to the `JSON` object that is returned so that the values can be mapped neatly. To that end, new struct types are created to match the structure of the `JSON` for both modem details and statistics.
+
+```plaintext
+func MakeROPCRequest(urlConn string, accessToken string) []byte {
+	httpClient := &http.Client{}
+	req, err := http.NewRequest("GET", urlConn, nil)
+	if err != nil {
+		return nil
+	}
+	req.Header.Set("Authorization", "Bearer "+accessToken)
+
+	resp, err := httpClient.Do(req)
+	if err != nil {
+		return nil
+	}
+	defer resp.Body.Close()
+
+	responseBody, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil
+	}
+	return responseBody
+}
+```
+
+This function creates a `httpClient`, makes a `GET` request to the specified URL without offering additional data, sets the authorization token to the value that was passed to it, then processes the request. The response body is read and returned before the process is repeated.In this section, the application written in Go for fetching details and statistics from the modem will be discussed. Please note that both services are of the same structure and contact the same server for fetching data, with the only differences being the addresses and return types of the REST APIs. Following that, any other GET REST API call can be implemented changing only those parameters.It is important to note that the modem data is fetched from TDC-E's [Swagger UI](http://192.168.0.100/devicemanager/swagger/index.html), and thus any call made to the server needs to be authorized. Authorization is done with OAuth2.0, so before making any REST API call, firstly a token needs to be generated.To that end, the program starts with creating two wait groups, and two goroutines, light-weight threads that handle specific tasks. One fetches an access token, while the other fetches modem data.The first goroutine calls the setToken() function. This function is implemented the following way:func setToken() {
+	for {
+		token = o2.Authorize()
+		/* Sleep for 59 minutes before reset */
+		if token != "" {
+			time.Sleep(59 * time.Minute)
+		}
+	}
+}An access token of the string type is stored into a token variable after fetching its value with the function Authorize(), implemented in the request.go file which uses the golang.org/x/oauth2 package for working with OAuth2.0. If the token is fetched correctly, this goroutine sleeps for 59 minutes before restarting in an infinite for loop. This is done so that the token is fetched continuously if fetching fails, since the program cannot continue with details and statistics data fetching if there is no token, and would return an Unauthorized failure code.NOTE: The 59 minute interval stems from the fact that the received token expires every 60 minutes. And thus needs to be fetched anew.The Authorize() function firstly fetches configuration data written to the attached params.json file. The file is read to set the needed OAuth2.0 parameters:ClientIdClientSecretTokenURLIt additionally sets the following parameters:UsernamePasswordNOTE: The configured parameters are identical to the parameters set up for the [SICK WebDash](http://192.168.0.100/).This data is then used for creating a POST request. A client needs to be established, a request needs to be made by setting the method (POST), the TokenURL and data to encode, and a header for content type is set. Additionally, basic authentication is set by providing the ClientID and ClientSecret.httpClient := &http.Client{}
+req, err := http.NewRequest("POST", cfg.Endpoint.TokenURL, strings.NewReader(data.Encode()))
+req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+req.SetBasicAuth(cfg.ClientID, cfg.ClientSecret)The response is then set by running httpClient.Do(req). If the token fetching was unsuccessfully completed in any way, the function returns an empty string and the error message is printed, and the process is repeated. Otherwise, the response body is read, parsed to a variable and the access token value is extracted from it.We are now authorized for the next 60 minutes and can proceed with making REST API calls. The second goroutine fetches all modem data. Firstly, it makes a request for details, then it makes a request for statistics of the ppp0 modem.func fetchData() {
+	for {
+		if token != "" {
+			fetchModemData()
+			fmt.Printf("Received data: %v\n", modfull)
+			fmt.Printf("Received data: %v\n", modstat)
+			time.Sleep(time.Second)
+		}
+	}
+}This function runs in an infinite loop and fetches and prints both details and statistics, before sleeping for a second. It does so by calling fetchModemData().func fetchModemData() {
+	err := json.Unmarshal(o2.MakeROPCRequest("http://192.168.0.100/devicemanager/api/v1/networking/modem/ppp0/details", token), &modfull)
+	if err != nil {
+		handleError(err)
+	}
+	err = json.Unmarshal(o2.MakeROPCRequest("http://192.168.0.100/devicemanager/api/v1/networking/modem/ppp0/statistics", token), &modstat)
+	if err != nil {
+		handleError(err)
+	}
+}NOTE: If ppp0 is not your device name, change the call address by writing its name in the place of ppp0. The structure of the REST APIs has been shown in the previous sections.MakeROPCRequest() is another function implemented in the request.go file. For parameters, it takes the call address and the previously generated token. This function is called in relation to json.Unmarshal(), which parses JSON encoded data and stores the result in a variable pointed at. The variables in question need to be a type that corresponds to the JSON object that is returned so that the values can be mapped neatly. To that end, new struct types are created to match the structure of the JSON for both modem details and statistics.func MakeROPCRequest(urlConn string, accessToken string) []byte {
+	httpClient := &http.Client{}
+	req, err := http.NewRequest("GET", urlConn, nil)
+	if err != nil {
+		return nil
+	}
+	req.Header.Set("Authorization", "Bearer "+accessToken)
+
+	resp, err := httpClient.Do(req)
+	if err != nil {
+		return nil
+	}
+	defer resp.Body.Close()
+
+	responseBody, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil
+	}
+	return responseBody
+}This function creates a httpClient, makes a GET request to the specified URL without offering additional data, sets the authorization token to the value that was passed to it, then processes the request. The response body is read and returned before the process is repeated.
