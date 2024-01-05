@@ -200,9 +200,30 @@ The current is calculated similarly, but an additional operation is performed. T
 **_NOTE:_** _Make sure to change the value of the `mode` and `account` variables to set whether the measurement mode is voltage or current, and whether to take the voltage divisor into account depending on the device you are connecting to the TDC-E analog input to get the correct values._
 
 ## 3. CAN
-[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/can/raw-can/websocket/go)
+[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/can/raw-can/direct/go-direct-command)
 
-[Node-RED Application Example RAW CAN](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/can/raw-can/websocket/node-red)
+The Go application example that has been chosen to represent direct access to CAN values is using the RAW CAN protocol as the logic is simpler and doesn't vary much, no matter the device.
+
+To directly access the data when not listening on a websocket, the internal command `candump` can be used. For this, a small _Go_ application is built, containing only one function for executing data and the main function that specifies the command to be run.
+
+```go
+func execute(cmd string) {
+	out, err := exec.Command("sh", "-c", cmd).Output()
+	if err != nil {
+		fmt.Printf("%s", err)
+	}
+	output := string(out[:])
+	fmt.Println(output)
+}
+
+func main() {
+	execute("candump | head -n 11")
+}
+```
+
+So as to show the data in the terminal, the program fetches the first ten messages from the bus alongside the header as the first row of the result, specified by `candump | head -n 11`. This command is sent to the `execute` function, and `exec.Command` from the `os/exec` package is used to run the command on the system. It's also important to note that this program will work only from an environment where the CAN is connected and where the command is available. The value of the first ten packages to come is then printed to the terminal.
+
+The command line can also be changed to specify which CAN is used. If using `can0`, the command can be replaced with `candump can0`. If using `can1`, it can be replaced with `candump can1`.
 
 ## 4. GPS
 [Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/gps/http/worksp)
