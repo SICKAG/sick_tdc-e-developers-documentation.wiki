@@ -15,14 +15,14 @@ Creating Environments usually involves the following four steps:
 
 **1. Creating an image**
 
-**2. Pushing the image to a registry**
+**2. Building and Pushing the image to a registry**
 
 **3. Pulling the image to the device**
 
-**4. Providing a container to the image**
+**4. Providing a container for the image**
 
 
-Step one involves creating an image, which is code that is executed in the Container. Whatever your local code needs to run, it will also need in the Docker image, which is a copy of that code and everything the code needs to run. After the image is created, the best practice is to push the image to a registry where it will be accessible for downloading or _pulling_. You can also create the image locally and not upload it anywhere if you prefer other methods of sharing.
+Step one involves creating an image, which is code that is executed in the Container. Whatever your local code needs to run, it will also need in the Docker image, which is a copy of that code and everything the code needs to run. After the image is created and built, the best practice is to push the image to a registry where it will be accessible for downloading or _pulling_. You can also create the image locally and not upload it anywhere if you prefer other methods of sharing.
 
 For your TDC-E device to be able to run the code, it needs to have the created image in its storage. To do so, the third step, pulling the code, is executed. There are, of course, other methods of sharing your code with the device. As the final step, a container, which is an environment your Docker image can run in, has to be created. The container is given different parameters, such as which image to run, how to run it, with with privileges to run it, whether to repeat it, what storage resources to share with it etc.
 
@@ -40,7 +40,7 @@ To install Node-RED on your device, go to [SICK WebDash](http://192.168.0.100/),
 
 ![portainer](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/ecd1f3e7-b8a6-4519-93c8-c2c2351c3576)
 
-Copy the lines of code located below and proceed to the next step. This stack is actually a docker compose file written in yaml notation. For additional information about the file, view the _Stack Breakdown_ section. This is a **docker-compose.yml** file that is used to bind an image to a container on the TDC-E.
+Copy the lines of code located below and proceed to the next step. This stack is actually a docker compose file written in yaml notation. For additional information about the file, view the _Stack Breakdown_ section. This is a **docker-compose.yml** file that is used to bind an image to a container on the TDC-E. The image is `nodered/node-red`, and is pre-created.
 
 ```plaintext
 version: "2"
@@ -70,7 +70,7 @@ Additionally, you can add environmental variables and enable access control to r
 
 ![stack-upload](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/f1dc9da9-e7a2-4ab1-89e8-b34529b3b1d9)
 
-Once set up, select **Deploy the stack** to start the upload process. This may take a few minutes. Once the upload is completed, you can click on your stack to view or edit options.
+Once set up, select **Deploy the stack** to start the upload process. This may take a few minutes. Once the upload is completed, you can click on your stack to view or edit options. With this option, we match the container with the corresponding image specified in it.
 
 To start Node-RED, go to [http://192.168.0.100:1880/](http://192.168.0.100:1880/). Node-RED should now be available on your device.
 
@@ -84,7 +84,7 @@ In this section, a detailed breakdown of the most important parts of the docker 
   node-red-data:
 ```
 
-In the _volumes_ section, we are defining a new volume called "node-red-data". This volume has a concrete file system path on the host (TDC-E OS). Usually, this path is located under `/mnt/data/docker/volumes`.
+In the _volumes_ section, we are defining a new volume called "node-red-data". This volume has a file system path on the host (TDC-E OS). Usually, this path is located under `/mnt/data/docker/volumes`.
 
 This volume is then referenced in services section and will be explained in more detail in the following paragraphs.
 
@@ -124,6 +124,10 @@ To set up a Go application environment so that the created Go program can be saf
 
 To create an image from your developed application, we first need to create a Dockerfile. The Dockerfile will be used as an image that the TDC-E will be able to read, run and process once a container for it is developed. For now, let us focus on the image development. Create a file simply named Dockerfile, without an extension. Make sure **the Dockerfile is in the same folder as the application you want to turn into an image**, so that no problems arise during the process of creating the image.
 
+For this example, the DIO code found [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/digital-input-output/direct/go-direct-command) will be used.
+
+### 4.1.1. Creating an Image
+
 Paste the following code into the file:
 
 ```
@@ -142,10 +146,106 @@ ENTRYPOINT ["/detect-direct"]
 
 **Note: _The image built using this Dockerfile was built on the TDC-E. Some configurations on local computers disable some features and downloads, rendering e.g. RUN apk add bash ineffective._**
 
-The file 
+### 4.1.2. Building and Pushing the Image
+
+The file should now be built and pushed to a registry, so that it can be pulled from another device. The best way is writing a .bat file which will use the commands `build` and `push` to a certain address. You can also run the first two commands separately in a terminal, without the need of creating a .bat file.
+
+```
+docker build -t registry-name:1.0.0 .
+docker push registry-name:1.0.0
+timeout /t 30
+```
+
+Make sure the registries in `docker build` and `docker push` have the same name. Wait for a few moments for the image to build and then push the image to the specified registry. If an error occurs, it is most likely due to the environment setup in the Dockerfile or a service that can't be reached.
+
+### 4.1.3. Pulling the Image
+
+To provide an image to the Docker container, the image needs to be locally stored on the TDC-E. An easy way to pull the image is logging into the TDC-E, then writing the following line:
+
+`docker pull registry-name:1.0.0`
+
+Wait until the file is pulled, then proceed to the next step.
+
+### 4.1.4. Providing a Container for the Image
+
+To assign the created image to a container, a **docker-compose.yml file** is created. The structure of the file is as following:
+
+```
+version: "2"
+services:
+  diodirect:
+    image: registry-name:1.0.0
+    volumes:
+      - /sys/class/gpio/:/sys/class/gpio/
+    container_name: direct-go
+    privileged: true
+    restart: always
+```
+
+There are two ways to create and start the container. The first is via [Portainer](http://192.168.0.100:9000/#/containers), which follows the same format as setting up the Node-RED environment described [here](#1-setting-up-node-red), but using the docker-compose.yml file that is written in this section. 
+
+The second way of creating and starting the container is by using the following line:
+
+```
+docker compose up [OPTIONS] [SERVICE...]
+```
+
+Run this command in the TDC-E's terminal in the same folder as your **docker-compose.yml** file. The container and, by extension, your application, should now start running.
 
 ## 4.2. File Breakdown
 
+In this section, a detailed breakdown of the Dockerfile and docker-compose.yml for Go will be provided.
+### 4.2.1. Dockerfile
 
+Once again, this is the Dockerfile for our application:
 
+```
+FROM arm32v7/golang:1.21-alpine AS build
+WORKDIR /go/src/app
+COPY . .
 
+# Build the application
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -o detect-direct main.go
+
+FROM alpine
+COPY --from=build /go/src/app/detect-direct /detect-direct
+RUN apk add bash
+ENTRYPOINT ["/detect-direct"]
+```
+
+For its build image, the file uses `arm32v7/golang:1.21-alpine`, as it is a lightweight Linux distribution which uses the *Go* programming language and specifies the version used to write the code. The work directory is `/go/src/app` and all files are copied into that particular work directory. This is where you will find the application if you enter the docker container. 
+
+The application is then built locally, specifying the correct environment for the built, and a `detect-direct` file is created, which is the program that will be running in the container. It does so by running the following statement:
+
+```
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -o detect-direct main.go
+
+```
+The Go programming language can build applications easily by just providing the keywords `go build`, which is why it is a good practice to built the file, then send it to the TDC-E. However, since in this case the application was built on Windows OS, and TDC-E runs on its own TDC OS, using ARMv7 architecture, building a Go program would result in a `.exe` file, which is unsuitable for a Linux environment. To fix this issue, Go operating system (`GOOS`) is set to `linux`, Go architecture (`GOARCH`) is set to `arm`, and the Go ARM version (`GOARM`) is set to 7.
+
+For the runtime image, `alpine` is used and the file is coped from the build image and inserted into the current directory. The next line specifies that `bash` needs to be installed. Since `alpine` is a minimal image, it does not come with bash, and the application will not be able to run correctly. All files from the `/go/src/app/detect-direct` are copied to `/detect-direct` using the following line: 
+
+```
+COPY --from=build /go/src/app/detect-direct /detect-direct
+```
+
+In the end, the entry point of the program is specified, naming the application name. This ensures that the container will run the file specified in the entry point once the image is assigned to a container.
+
+### 4.2.2. Docker-compose.yml
+
+The image in question is the following:
+```
+version: "2"
+services:
+  diodirect:
+    image: registry-name:1.0.0
+    volumes:
+      - /sys/class/gpio/:/sys/class/gpio/
+    container_name: direct-go
+    privileged: true
+    restart: always
+
+```
+Firstly, the docker-compose.yml file specifies the **version** of the file, which is `2`. It's important to note that the [Portainer](http://192.168.0.100:9000/) service does not, at the moment, allow .yml versions beyond 2, which is why the latest version has not been specified.
+
+The **service** that needs to be installed is `diodirect`. For it to run, an image needs to be specified. It takes the previously created `registry-name:1.0.0` **image**, then specifies a **volume** that will be attached to the container, as GPIO values need to be read. Thus, `/sys/class/gpio/` from the host machine is mapped to `/sys/class/gpio/` on the container. The **container name** is set, **privileges** are elevated and the container is specified to always **restart**, so the application works continuously. 
