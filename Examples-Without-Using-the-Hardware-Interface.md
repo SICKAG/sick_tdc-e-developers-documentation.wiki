@@ -87,6 +87,14 @@ func main() {
 
 It's important to note that the GPIO pin 496 is specifically made for the pin labeled A. Pins with different labels will have different address and can be read from the **PWR+AIN/DIO cable** diagram or the **How to use Digital-I/O blocks** manual. 
 
+The command is executed with the following *Golang* code:
+
+```go
+out, err := exec.Command("sh", "-c", cmd).Output()
+```
+
+This code executes a shell command using the `os/exec` Go package. The `cmd` parameter is the parameter for changing the LED state.
+
 # 2. Analog Inputs
 [Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/analog-input/direct/go/worksp)
 
