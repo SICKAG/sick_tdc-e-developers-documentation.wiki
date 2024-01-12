@@ -6,7 +6,7 @@ This is the code documentation for the examples created without using the hardwa
 * [Global Positioning System (GPS)](#4-gps)
 * [RS-232](#5-rs-232)
 * [RS-4xx](#6-rs-4xx)
-* [1-Wire](#7-1wire)
+* [1-Wire](#7-1-wire)
 * [Accelerometer / Magnetometer (ACC/MAG)](#8-accelerometer-magnetometer)
 * [Bluetooth](#9-bluetooth)
 
@@ -408,7 +408,7 @@ if len(results) >= 2 {
 }
 ```
 
-# 7. 1Wire
+# 7. 1-Wire
 [Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/1wire/direct)
 
 For direct access to values received from the 1-Wire sensor, a _Go_ program was created. This program specifies the _Linux_ command that is to be used in your TDC-E device for fetching the current value of the sensor, then fetches this value infinitely in a for loop, waiting in a five-second interval. In this example, a **DS1820 Digital Thermometer** pin was used to read temperature.
