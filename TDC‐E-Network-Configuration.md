@@ -19,7 +19,7 @@ The TDC-E's front has four connection plugs on the front. *Eth* can be configure
 
 | Label | Ethernet | Usage | Factory IP Address |
 | --- | --- | --- | --- |
-| 3 | Eth0 | Connecting Ethernet-capable sensors \n Connecting a configuration PC | 192.168.0.100 |
+| 3 | Eth0 | Connecting Ethernet-capable sensors <br> Connecting a configuration PC | 192.168.0.100 |
 | 4 | Eth1 | Sending data via LAN | assigned by DHCP |
 
 
