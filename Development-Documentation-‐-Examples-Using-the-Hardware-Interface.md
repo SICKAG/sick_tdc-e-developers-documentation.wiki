@@ -5,7 +5,7 @@ This is the code documentation for the examples created using the hardware inter
 * [Global Positioning System (GPS)](#4-gps)
 * [Modem](#5-modem)
 * [RS-232](#6-rs-232)
-* [1-Wire](#7-1wire)
+* [1-Wire](#7-1-wire)
 
 Examples are created in Python and Go, and mostly also contain a Node-RED example of the same functionalities as reference.
 
@@ -1110,7 +1110,7 @@ It is a relatively simple application that listens to `ws://192.168.0.100:31768/
 
 Sending data to the websocket is implemented so that the `send-data` node is clicked. This node has a text message in its `msg.payload` property. The message is then sent to the `websocket in` node.
 
-# 7. 1Wire
+# 7. 1-Wire
 [Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/1wire/websockets/go)
 
 [Node-RED Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/examples/1wire/websockets/1wire-data-info.json)
