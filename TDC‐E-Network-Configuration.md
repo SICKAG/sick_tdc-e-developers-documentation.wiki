@@ -3,6 +3,8 @@ Welcome to the TDC-E Network Configuration section! Here, the process of connect
 * [Ethernet](#1-ethernet-config)
 * [WiFi](#2-wifi-config)
 * [Modem](#3-modem-config)
+* [Domain Name System (DNS)](#4-dns)
+* [Tools](#5-tools)
 
 # 1. Ethernet Config
 The TDC-E device provides a Local Area Network (LAN) interface for networks. In this section of the documentation, the process of connecting your device to a LAN will be described. First, the setup of the physical environment will be discussed. Afterwards, an example of connecting the TDC-E device to a LAN will described. Lastly, REST API commands for working with the WLAN interface will be provided.
@@ -22,7 +24,7 @@ The TDC-E's front has four connection plugs on the front. *Eth* can be configure
 | 4 | Eth1 | Sending data via LAN | assigned by DHCP |
 
 ## 1.2. LAN Network Configuration
-In this section, setting up the wireless network interface on the TDC-E is described. To set up your TDC-E to connect to a specific WLAN, go to SICK's *[Device Manager](http://192.168.0.100/l4m/system)* and find the *Network* card from the drop-down menu on the left side of the screen. Here, go to the **LAN** menu. The following screen should be visible:In this section, setting up the wireless network interface on the TDC-E is described. To set up your TDC-E to connect to a specific WLAN, go to SICK's [Device Manager](http://192.168.0.100/l4m/system) and find the Network card from the drop-down menu on the left side of the screen. Here, go to the LAN menu. The following screen should be visible:
+In this section, setting up the wireless network interface on the TDC-E is described. To set up your TDC-E to connect to a specific WLAN, go to SICK's *[Device Manager](http://192.168.0.100/l4m/system)* and find the *Network* card from the drop-down menu on the left side of the screen. Here, go to the **LAN** menu. The following screen should be visible:
 
 ![image (1)](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/7ae68464-6e91-4f2c-aa56-b6dd024f2f8c)
 
@@ -257,3 +259,16 @@ POST/networking/modem/{modem}/sms/messages
   "content": "string"
 }
 ```
+# 4. DNS
+entrance grand
+
+## 3.1. Modem Network Configuration
+To set up a DNS server, which is responsible for assigning domain names for IP addresses, go to [Device Manager](http://192.168.0.100/l4m/system)* and find the *Network* card from the drop-down menu on the left side of the screen. Here, go to the **DNS** menu. The following screen should be visible:
+
+![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/d8e9298c-ee22-4c4e-ade0-d58685521d4f)
+
+To specify a domain name and IP address for the DNS server, provide the needed parameters for the service and select the plus icon.
+## 3.2. REST API
+
+
+# 5. Tools
