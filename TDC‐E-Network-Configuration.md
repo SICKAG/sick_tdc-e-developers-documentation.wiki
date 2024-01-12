@@ -1,9 +1,9 @@
 Welcome to the TDC-E Network Configuration section! Here, the process of connecting your TDC-E to the network and similar services is described. See the list of described configurations below:
 
-* [Ethernet]()
-* [WiFi]()
-* [Modem]()
-* [GPS Service]()
+* [Ethernet](#1-ethernet-config)
+* [WiFi](#2-wifi-config)
+* [Modem](#3-modem-config)
+* [GPS](#4-gps-config)
 
 # 1. Ethernet Config
 The TDC-E device provides a Local Area Network (LAN) interface for networks. In this section of the documentation, the process of connecting your device to a LAN will be described. First, the setup of the physical environment will be discussed. Afterwards, an example of connecting the TDC-E device to a LAN will described. Lastly, REST API commands for working with the WLAN interface will be provided.
