@@ -179,9 +179,87 @@ PUT/networking/wlan/{wlan}/networks/{ssid}
 ```
 
 # 3. Modem Config
+This is the documentation of the usage and setup of a modem on the TDC-E device. In the first section, the physical environment setup for using a modem will be described. Next, network configuration of the modem will be covered. Lastly, REST API call addresses will be listed and code working with frequent REST API addresses will be provided.
 
+## 3.1. Physical Environment Setup
+In this section, the setup of the physical environment that is needed for data receiving and transmission over a modem is described. To set up a physical environment in which a modem is used, a **SIM card** needs to be inserted into the TDC-E. To do so, go through the following steps:
 
-# 4. GPS Service Config 
+1. Remove the four screws on the bottom of the TDC-E device
+2. Open the lid
+3. Find the SIM compartment on the board and insert SIM card
+4. Screw lid back on
+
+***NOTE:*** *Make sure to unplug the TDC-E power supply for safety reasons.*
+
+The SIM card is now inserted, and the physical environment is set up. For sending a message from the TDC-E's modem to another device, a SIM card on another device is required.
+
+***NOTE:*** *The messages sent to the TDC-E are stored on the SIM card of the device. This SIM card can store up to 20 messages.*
+
+## 3.2. Modem Network Configuration
+In this section, setting up the modem interface on the TDC-E is described. To set up your TDC-E to set up a modem, go to SICK's *[Device Manager](http://192.168.0.100/l4m/system)* and find the *Network* card from the drop-down menu on the left side of the screen. Here, go to the **Modem** menu. The following screen should be visible:In this section, setting up the modem interface on the TDC-E is described. To set up your TDC-E to set up a modem, go to SICK's [Device Manager](http://192.168.0.100/l4m/system) and find the Network card from the drop-down menu on the left side of the screen. Here, go to the Modem menu. The following screen should be visible:
+
+![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/725212e4-21bc-40e9-8ce7-e62b1a688f0b)
+
+The modem menu shows the *Status***,** *Provider* and *Details* data. For the *Provider,* you can set up an *APN (Access Point Name)* for your interface, the username, password and dial string for it. You can apply the set parameters selecting the *Apply* button. The *Details* entail the device state, whether the GSM is registered, the IMEI, CCID, IMSI, Signal Level and the Activity of the device.
+
+To enable using the modem, turn the **Status** on.
+
+***NOTE:*** *The modem interface **cannot be connected if WLAN is active**. If WLAN is connected, a pop up will appear on the manager, issuing a warning that WLAN needs to be disabled for the modem to work.*
+
+***NOTE:*** *The specific modem device name is usually* `ppp0`.
+
+To connect to the device, select **Connect** in the *Details* section of the panel. The following screenshot depicts a successfully connected environment:
+
+![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/bd1049f8-0733-4987-aaa9-2582b7605e3f)
+
+## 3.3. REST API
+In this section, a list of REST APIs for working with the modem interface is provided.
+
+### 3.3.1. Queries
+
+```
+GET/networking/modem
+GET/networking/modem/{modem}
+GET/networking/modem/{modem}/details
+GET/networking/modem/{modem}/apn
+GET/networking/modem/{modem}/statistics
+GET/networking/modem/{modem}/messages
+```
+
+### 3.3.2. Settings
+
+```
+GET/networking/modem/{modem}
+{
+  "segment": "string",
+  "segmentType": "wan",
+  "persist": true,
+  "name": "string",
+  "type": "bridge",
+  "enabled": true,
+  "state": "connected"
+}
+```
+
+```
+GET/networking/modem/{modem}/apn
+{
+  "apn": "string",
+  "user": "string",
+  "password": "string",
+  "dialString": "string"
+}
+```
+
+```
+POST/networking/modem/{modem}/sms/messages
+{
+  "phoneNumber": "string",
+  "content": "string"
+}
+```
+
+# 4. GPS Config 
 
 
 
