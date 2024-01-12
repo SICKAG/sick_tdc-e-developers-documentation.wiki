@@ -8,7 +8,7 @@ Welcome to the TDC-E Network Configuration section! Here, the process of connect
 * [Bluetooth](#6-bluetooth)
 * [RS 232](#7-rs-232)
 * [RS 4xx](#8-rs-4xx)
-* [1Wire](#9-1wire)
+* [1Wire](#9-1-wire)
 
 # 1. Digital Input Output
 This section describes the setup of the environment in which DIOs can be tested, checked and used. The setup for digital inputs and outputs usage will be discussed.
@@ -168,7 +168,7 @@ Set up the necessary environment for your device on the TEMS Manager. Make sure 
 
 _**NOTE**: RS and SSI **cannot be used** at the **same time**!_
 
-# 9. 1Wire
+# 9. 1-Wire
 
 This section describes the working environment for using 1-Wire. To set up an interface, go to SICK's [Interface Manager](http://192.168.0.100:56000/) and login with your credentials.
 
