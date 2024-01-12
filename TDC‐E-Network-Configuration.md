@@ -258,8 +258,3 @@ POST/networking/modem/{modem}/sms/messages
   "content": "string"
 }
 ```
-
-# 4. GPS Config 
-
-
-
