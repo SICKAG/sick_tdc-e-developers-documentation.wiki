@@ -17,9 +17,10 @@ To be able to connect to a LAN, an Ethernet cable has to be connected to the TDC
 
 The TDC-E's front has four connection plugs on the front. *Eth* can be configured on points labeled `3` and `4`. Their parameters and intended usage is listed in the table below.
 
- Label | Ethernet | Usage | Factory IP Address
-3 | Eth0 | Connecting Ethernet-capable sensors \n Connecting a configuration PC | 192.168.0.100
-4 | Eth1 | Sending data via LAN | assigned by DHCP
+| Label | Ethernet | Usage | Factory IP Address |
+| --- | --- | --- | --- |
+| 3 | Eth0 | Connecting Ethernet-capable sensors \n Connecting a configuration PC | 192.168.0.100 |
+| 4 | Eth1 | Sending data via LAN | assigned by DHCP |
 
 
 # 2. WiFi Config
