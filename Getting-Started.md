@@ -5,7 +5,7 @@ Any application that is run on the TDC-E needs to be ported to the TDC-E.
 The page discusses the following topics:
 * [Setting up Node-RED](#1-setting-up-node-red)
 * [Setting up Python Application Environment](#2-setting-up-python-application-environment)
-* Setting up C# Application Environment
+* [Setting up C# Application Environment](#3-setting-up-c#-application-environment)
 * [Setting up Go Application Environment](#4-setting-up-go-application-environment)
 * [Setting up MySQL Environment](#5-setting-up-mysql-environment)
 
@@ -279,7 +279,7 @@ The **service** that needs to be installed is `dio-py`. For it to run, an image 
 
 # 3. Setting up C# Application Environment
 
-To set up a Python application environment so that the created Go program can be safely deployed to the TDC-E, a Dockerfile and a .yml file need to be created before the image can be pulled to the TDC.
+To set up a working environment to run C# programs in, a Dockerfile and a .yml file need to be created before the image can be pulled to the TDC.
 
 ## 2.1. Creating Environment
 
@@ -342,13 +342,16 @@ To assign the created image to a container, a **docker-compose.yml file** is cre
 ```
 version: "2"
 services:
-  dio-py:
+  dio-led-csh-api:
     image: registry-name:1.0.0
     volumes:
       - /sys/class/gpio/:/sys/class/gpio/
-    network_mode: "bridge"
+    network_mode: "host"
     privileged: true
     restart: always
+    ports:
+      - "5239:5239"
+
 ```
 
 There are two ways to create and start the container. The first is via [Portainer](http://192.168.0.100:9000/#/containers), which follows the same format as setting up the Node-RED environment described [here](#1-setting-up-node-red), but using the docker-compose.yml file that is written in this section. 
@@ -370,57 +373,55 @@ In this section, a detailed breakdown of the Dockerfile and docker-compose.yml f
 The Dockerfile for the application looks the following:
 
 ```
-FROM arm32v7/debian AS build
-
-# Run installs
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    apt-utils \
-    nano \
-    python3 \
-    python3-pip \
-    iproute2 \
-    python3-dev \
-    libssl-dev \
-    pkg-config \
-    build-essential
-
-# pip install needed libraries with cert
-RUN pip3 install requests --break-system-packages
-
-# Create a directory for the app
+FROM mcr.microsoft.com/dotnet/aspnet:7.0.9-alpine3.17-arm32v7 AS base
 WORKDIR /app
 
-# Copy the necessary Python files
-COPY readDIO.py ./
-COPY toggleState.py ./
+FROM mcr.microsoft.com/dotnet/sdk:7.0 AS build
+WORKDIR /app
 
-# Set the entry point command
-CMD ["python3", "readDIO.py"]
+#copy everything
+COPY . ./
+RUN dotnet restore --use-current-runtime
+
+RUN dotnet publish "webDioLed.csproj" -c Release -o /app
+ENV ASPNETCORE_URLS=http://+:5239
+
+#runtime image
+FROM base
+WORKDIR /app
+COPY --from=build /app .
+
+EXPOSE 5239
+ENTRYPOINT ["dotnet", "webDioLed.dll"]
 ```
 
-The image takes `arm32v7/debian` as the base build for the image. It then proceeds to install requirements for the applications. Here, a larger environment is created with added services, as Python images are easily extensible and provide a good working environment if something goes awry. After service installations, the needed pip libraries are installed (in this case, the only needed library is `requests`). 
+The file takes \``mcr.microsoft.com/dotnet/aspnet:7.0.9-alpine3.17-arm32v7`as base for the image and sets the work directory to /app. It then takes `mcr.microsoft.com/dotnet/sdk:7.0` and uses it as build, copies everything into the working directory and the command `RUN dotnet restore --use-current-runtime` is used. In short, this line tells *dotnet* to restore all needed packages for the application build.
 
-A working directory with the name `/app` is created. Afterwards, the Python scripts `readDIO.py` and `toggleState.py` are copied into this folder so they may be used as the program runs. Lastly, the Dockerfile specifies that upon being bound to a container, it will start the command `python3` and start running `readDIO.py`.
+The *Dockerfile* then instructs to publish the *webDioLed* project and adds the port 5239 to the environment. To further create the runtime image, the base from before is used, the work directory is set to be the /app directory, and the `COPY --from=build /app .` specifies that the source of files is from another build stage in multi-stage Dockerfiles. In this case, this is the stage build. The /app files are copied into the current directory.
+
+The **port 5239** is then exposed so the application can be accessed at http://192.168.0.100:5239/api/Dios, and the entry point is the **webDioLed.dll** file created after publishing the C# .NET file.
 
 ### 2.2.2. Docker-compose.yml
 
 The docker-compose.yml in question is the following:
+
 ```
 version: "2"
 services:
-  dio-py:
+  dio-led-csh-api:
     image: registry-name:1.0.0
     volumes:
       - /sys/class/gpio/:/sys/class/gpio/
-    network_mode: "bridge"
+    network_mode: "host"
     privileged: true
     restart: always
+    ports:
+      - "5239:5239"
 ```
 
 Firstly, the docker-compose.yml file specifies the **version** of the file, which is `2`. It's important to note that the [Portainer](http://192.168.0.100:9000/) service does not, at the moment, allow .yml versions beyond 2, which is why the latest version has not been specified.
 
-The **service** that needs to be installed is `dio-py`. For it to run, an image needs to be specified. It takes the previously created `registry-name:1.0.0` **image**, then specifies a **volume** that will be attached to the container, as GPIO values need to be read. Thus, `/sys/class/gpio/` from the host machine is mapped to `/sys/class/gpio/` on the container. The **network_mode** is set to `bridge` which sets up a communication between the host and the container, isolated from the outside network. **Privileges** are elevated, and the container is specified to always **restart**, so the application works continuously. 
+The **service** that needs to be installed is `dio-led-csh-api`. It gets the image file from `registry-name:1.0.0`, maps the volume `/sys/class/gpio/` from the host to `/sys/class/gpio/` of the device, its network mode is set to "host", the service always restarts and the ports `5239:5239` that are exposed to the application in the _Dockerfile_ are now being mapped to the service.
 
 
 # 4. Setting up Go Application Environment
