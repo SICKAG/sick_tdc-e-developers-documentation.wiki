@@ -1,5 +1,0 @@
-This section is the developmental documentation of the TDC-E's Development Documentation in which the code used for the examples is described in detail. It has two sections: descriptions of code with, and without using the hardware interface. 
-
-It's important to note that the hardware interface is a handy tool that lists all possible interfaces and parameters for them, while also providing an easy way of turning interfaces on and off and configuring the parameters. The downside of the service is its low speed because of the number of functionalities it runs in the background. Thus, if speed is a necessity for your application, it is often times recommended the hardware interface is not used, opting instead for direct data access over the TDC-E device.
-
-The description of the provided [examples](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples) is provided in the subsections of this part of the documentation, split by the usage of the hardware interface. All examples are linked in the documentation.
