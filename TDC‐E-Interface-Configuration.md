@@ -168,7 +168,7 @@ Set up the necessary environment for your device on the TEMS Manager. Make sure 
 
 _**NOTE**: RS and SSI **cannot be used** at the **same time**!_
 
-# 9. 1-Wire
+# 9. 1Wire
 
 This section describes the working environment for using 1-Wire. To set up an interface, go to SICK's [Interface Manager](http://192.168.0.100:56000/) and login with your credentials.
 
