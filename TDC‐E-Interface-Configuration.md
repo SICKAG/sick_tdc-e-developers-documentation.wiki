@@ -60,7 +60,7 @@ This section describes the needed environment setup to work with the CAN bus. To
 
 The next step is to go to SICK's [Interface Manager](http://192.168.0.100:56000/) and log in with your provided credentials.
 
-This enables TDC-E component **editing**. The components that can be edited can be found on the **right panel** of the screen. In this documentation, **CAN A** is used to work with the incoming data. Firstly, select **Can A** from the list. Set **Enabled** to *Yes* and change the **BitRate** to the value corresponding to your device. The process of connecting **Can B** is the same.
+This enables TDC-E component **editing**. The components that can be edited can be found on the **right panel** of the screen. Firstly, select the wanted **Can** from the list. Set **Enabled** to *Yes* and change the **BitRate** to the value corresponding to your device. You can turn both Cans on at the same time.
 
 ---
 
@@ -80,10 +80,19 @@ A correctly set-up device will display fetched data, while a device that isn't p
 
 
 # 5. GPS
-NOT YET
+This section describes how to connect your TDC-E device with a GPS. to connect your GPS device, make sure to insert the GS cable into the **MCX female connector for connecting the GPS antenna**. See the picture bellow for more details.
+
+![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/8971b4d9-6ddd-4194-aada-6127824766ae)
+
+To connect the GPS to the device, use `connector 1`.
+
+The next step is to go to SICK's [Interface Manager](http://192.168.0.100:56000/) and log in with your provided credentials.
+
+This enables TDC-E component **editing**. The components that can be edited can be found on the **right panel** of the screen. Find GPS, then select _Enabled_ to enable using the device. GPS is now available and usable.
+
 
 # 6. Bluetooth 
-This section describes how to work with Bluetooth devices. It describes turning Bluetooth on, scanning for available devices, making your device visible, pairing, trusting and connecting the wanted device.
+This section describes how to connect to and work with Bluetooth devices. It describes turning Bluetooth on, scanning for available devices, making your device visible, pairing, trusting and connecting the wanted device.
 
 To enter the working environment for connecting devices with your TDCE, connect to your TDC-E. Authenticate using your credentials, then follow the steps listed below.
 
