@@ -5,7 +5,7 @@ Any application that is run on the TDC-E needs to be ported to the TDC-E.
 The page discusses the following topics:
 * [Setting up Node-RED](#1-setting-up-node-red)
 * [Setting up Python Application Environment](#2-setting-up-python-application-environment)
-* [Setting up C# Application Environment](#3-setting-up-c#-application-environment)
+* [Setting up C# Application Environment](#3-setting-up-c-application-environment)
 * [Setting up Go Application Environment](#4-setting-up-go-application-environment)
 * [Setting up MySQL Environment](#5-setting-up-mysql-environment)
 
