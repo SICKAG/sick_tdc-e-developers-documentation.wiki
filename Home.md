@@ -1,9 +1,9 @@
-# Welcome!
+# 1. Welcome!
 Welcome to the sick_tdc-e-developers-documentation wiki!
 
 Find out more about the TDC-E device by reviewing its structure, contents, and, more importantly, **what it can do and how it can be done**. This documentation aims to show the TDC-E device in a transparent light, providing simple examples and explanations for applications that are developed for the device and simultaneously describing the TDC-E and related interface structure and configuration.
 
-## 1. Get Started With Exploring
+# 2. Get Started With Exploring
 To get started, select the area of interest below, and happy exploring!
 
 * TDC-E Configuration
@@ -15,17 +15,17 @@ To get started, select the area of interest below, and happy exploring!
   * [Examples Without the Hardware Interface](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Development-Documentation-%E2%80%90-Examples-Without-Using-the-Hardware-Interface)
 * [Examples](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples)
 
-## 2. Quick Description of Contents
+# 3. Quick Description of Contents
 
-### 2.1. TDC-E Configuration
+## 3.1. TDC-E Configuration
 The TDC-E Configuration section describes how to configure parts of the TDC-E so as to be able to utilize it to its full extent. The configuration is split into two parts: network and interface configuration. Each one describes how to connect your TDC-E with the desired service.
 
-### 2.2. Getting Started
+## 3.2. Getting Started
 Getting Started is a section which mostly focuses on deploying applications and environment creation for the TDC-E device. It also focuses on installing and setting services via _Dockerfile_ and _docker_compose.yml_. 
 
-### 2.3. Development Documentation
+## 3.3. Development Documentation
 The Development Documentation is the part of the documentation that describes code examples split into two main categories: one that focuses on applications that are implemented to use TDC-E's hardware interface, while the other part focuses on describing applications that do not use it to access needed data. To that end, this section focuses on the hows and whys of the programming experience.
 
-### 2.4. Examples
+## 3.4. Examples
 The examples, divided into sections pertaining the interface the service the application uses, are meant to be a help for starting application development with said service. Most examples are made with either Python or Go, with an additional Node-RED application as an alternative.
 
