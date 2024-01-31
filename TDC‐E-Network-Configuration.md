@@ -106,7 +106,6 @@ In this section, a list of REST APIs for working with the WLAN interface is prov
 ### 1.3.1. Queries
 
 ```
-GET/networking/{wlan}
 GET/networking/wlan
 GET/networking/wlan/{wlan}
 GET/networking/wlan/{wlan}/details
@@ -168,15 +167,6 @@ PUT/networking/wlan/{wlan}/scans
 }
 ```
 
-```
-PUT/networking/wlan/{wlan}/networks/{ssid}
-{
-  "ssid": "string",
-  "username": "string",
-  "passphrase": "string",
-  "reconnect": true
-}
-```
 
 # 3. Modem Config
 This is the documentation of the usage and setup of a modem on the TDC-E device. In the first section, the physical environment setup for using a modem will be described. Next, network configuration of the modem will be covered. Lastly, REST API call addresses will be listed and code working with frequent REST API addresses will be provided.
@@ -229,7 +219,7 @@ GET/networking/modem/{modem}/messages
 ### 3.3.2. Settings
 
 ```
-GET/networking/modem/{modem}
+PUT/networking/modem/{modem}
 {
   "segment": "string",
   "segmentType": "wan",
@@ -242,7 +232,7 @@ GET/networking/modem/{modem}
 ```
 
 ```
-GET/networking/modem/{modem}/apn
+PUT/networking/modem/{modem}/apn
 {
   "apn": "string",
   "user": "string",
@@ -258,6 +248,7 @@ POST/networking/modem/{modem}/sms/messages
   "content": "string"
 }
 ```
+
 # 4. DNS
 In this section, setting up the DNS (Domain Name System) is discussed. Firstly, network configuration is discussed, and afterwards REST API queries and settings are displayed.
 
