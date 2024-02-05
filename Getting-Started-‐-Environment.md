@@ -169,52 +169,6 @@ COPY *.crt /etc/ssl/certs/
 RUN update-ca-certificates
 ```
 
-### 2.1.2. Building and Pushing the Image
-
-The file should now be built and pushed to a registry, so that it can be pulled from another device. The best way is writing a .bat file which will use the commands `build` and `push` to a certain address. You can also run the first two commands separately in a terminal, without the need of creating a .bat file.
-
-```
-docker build -t registry-name:1.0.0 .
-docker push registry-name:1.0.0
-timeout /t 30
-```
-
-Make sure the registries in `docker build` and `docker push` have the same name. Wait for a few moments for the image to build and then push the image to the specified registry. If an error occurs, it is most likely due to the environment setup in the Dockerfile or a service that can't be reached.
-
-### 2.1.3. Pulling the Image
-
-To provide an image to the Docker container, the image needs to be locally stored on the TDC-E. An easy way to pull the image is logging into the TDC-E, then writing the following line:
-
-`docker pull registry-name:1.0.0`
-
-Wait until the file is pulled, then proceed to the next step.
-
-### 2.1.4. Providing a Container for the Image
-
-To assign the created image to a container, a **docker-compose.yml file** is created. The structure of the file is as following:
-
-```
-version: "2"
-services:
-  dio-py:
-    image: registry-name:1.0.0
-    volumes:
-      - /sys/class/gpio/:/sys/class/gpio/
-    network_mode: "bridge"
-    privileged: true
-    restart: always
-```
-
-There are two ways to create and start the container. The first is via [Portainer](http://192.168.0.100:9000/#/containers), which follows the same format as setting up the Node-RED environment described [here](#1-setting-up-node-red), but using the docker-compose.yml file that is written in this section. 
-
-The second way of creating and starting the container is by using the following line:
-
-```
-docker compose up [OPTIONS] [SERVICE...]
-```
-
-Run this command in the TDC-E's terminal in the same folder as your **docker-compose.yml** file. The container and, by extension, your application, should now start running.
-
 ## 2.2. File Breakdown
 
 In this section, a detailed breakdown of the Dockerfile and docker-compose.yml for Go will be provided.
