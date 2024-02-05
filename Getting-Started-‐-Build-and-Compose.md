@@ -36,9 +36,12 @@ This will push the registry-name:1.0.0 image to your registry, which is specifie
 
 When not pushing to a registry, one can also create a `tar.gz` compressed file which can be uploaded to [Portainer](http://192.168.0.100:9000) to pull the image to your TDC-E device. To do so, type the following command into the terminal.
 
-docker save registry-name:1.0.0 | gzip > myapp.tar.gz
+```
+docker save -o myapp.tar registry-name:1.0.0
 
-This will save the registry that is named `registry-name:1.0.0` and zip it into the file `myapp.tar.gz`. The file is now ready to be transferred.
+```
+
+This will save the registry that is named `registry-name:1.0.0` as `myapp.tar`. The file is now ready to be transferred.
 
 ## 1.4. Pulling the Image
 
