@@ -22,6 +22,7 @@ To get started, select the area of interest below, and happy exploring!
   * [Snippets Without the Hardware Interface](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Development-Documentation-%E2%80%90-Examples-Without-Using-the-Hardware-Interface)
   * [Project Examples Documentation](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/%5BExamples%5D-Development-Documentation)
 * [Interface Snippets](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets) 
+* [Examples](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/examples)
 * [Tutorials](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/tutorials)
 
 # 3. Quick Description of Contents
@@ -38,8 +39,9 @@ The Development Documentation is the part of the documentation that describes co
 ## 3.4. Interface Snippets
 The examples, divided into sections pertaining the interface the service the application uses, are meant to be a help for starting application development with said service. Most examples are made with either Python or Go, with an additional Node-RED application as an alternative. 
 
-## 3.5. Tutorials
+## 3.5. Examples
+This section covers more complex examples that use various interfaces and services to fulfill their functionalities. They are larger project examples that showcase more detailed examples of the TDC-E usage.
+
+## 3.6. Tutorials
 Tutorial examples are codes and environments written specifically for users to be able to download and set up their environment with no further actions needed.
 
-## 3.6. Examples
-This section covers more complex examples that use various interfaces and services to fulfill their functionalities. They are larger project examples that showcase more detailed examples of the TDC-E usage.
