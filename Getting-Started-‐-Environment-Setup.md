@@ -327,7 +327,6 @@ For its build image, the file uses `golang:1.19`. The work directory is `/app` a
 
 ```
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -o detect-direct main.go
-
 ```
 The Go programming language can build applications easily by just providing the keywords `go build`, which is why it is a good practice to built the file, then send it to the TDC-E. However, since in this case the application was built on Windows OS, and TDC-E runs on its own TDC OS, using ARMv7 architecture, building a Go program would result in a `.exe` file, which is unsuitable for a Linux environment. To fix this issue, Go operating system (`GOOS`) is set to `linux`, Go architecture (`GOARCH`) is set to `arm`, and the Go ARM version (`GOARM`) is set to 7.
 
