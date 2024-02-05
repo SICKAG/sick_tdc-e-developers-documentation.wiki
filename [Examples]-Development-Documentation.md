@@ -346,7 +346,7 @@ username := "XXX"
 password := "XXX"
 ```
 
-**_NOTE:_** _The parameters set in `params.json` **shouldn't be changed** as they are needed in this format for access to the values to work._
+**_NOTE:_** _The parameters set in `params.json` **should be changed** for access to the values to work. A valid username and password is needed._
 
 After fetching the configuration data, a new `httpClient` is made, which makes a `POST` request to the `TokenURL` defined in `params.json`. The needed headers are set, and so is basic authentication. Then the client processes the response, and if the status code is `200`, the application continues by reading the response body and mapping the `access_token` string to a local variable which is then returned to the main program. Find the code for the implementation of this functionality below:
 
