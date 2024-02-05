@@ -38,7 +38,6 @@ When not pushing to a registry, one can also create a `.tar` compressed file whi
 
 ```
 docker save -o myapp.tar registry-name:1.0.0
-
 ```
 
 This will save the registry that is named `registry-name:1.0.0` as `myapp.tar`. The file is now ready to be transferred.
