@@ -40,3 +40,6 @@ The examples, divided into sections pertaining the interface the service the app
 
 ## 3.5. Tutorials
 Tutorial examples are codes and environments written specifically for users to be able to download and set up their environment with no further actions needed.
+
+## 3.6. Examples
+This section covers more complex examples that use various interfaces and services to fulfill their functionalities. They are larger project examples that showcase more detailed examples of the TDC-E usage.
