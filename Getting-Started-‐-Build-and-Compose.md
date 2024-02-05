@@ -1,7 +1,7 @@
 In this section, activities regarding image and container creation for running an application in the Docker environment will be described. On this page, there are two sections:
 
-* Building an Image
-* Creating a Container 
+* [Building an Image](#1-image-building)
+* [Creating a Container](#2-creating-a-container) 
 
 The Image building section focuses on the details of commands to use while building your Docker image, while the Image Composing section focuses on creating a container for the image to run in.
 
