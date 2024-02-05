@@ -342,11 +342,9 @@ cfg := oauth2.Config{
 		},
 	}
 	
-username := "admin"
-password := "admin123X."
+username := "XXX"
+password := "XXX"
 ```
-
-\*\*_NOTE:_\*\*\_ The `username` and `password` provided in the code are the [_SICK WebDash_](http://192.168.0.100/) username and password. Replace these parameters with those that have been set as the **WebDash** username and password.\_
 
 **_NOTE:_** _The parameters set in `params.json` **shouldn't be changed** as they are needed in this format for access to the values to work._
 
