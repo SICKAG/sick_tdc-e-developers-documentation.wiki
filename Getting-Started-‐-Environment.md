@@ -161,7 +161,7 @@ COPY toggleState.py ./
 CMD ["python3", "readDIO.py"]
 ```
 
-**_NOTE:** If your organization uses certificates to access services like `pip`, provide that information inside the Dockerfile. An example is listed below._
+_**NOTE:** If your organization uses certificates to access services like `pip`, provide that information inside the Dockerfile. An example is listed below._
 
 ```
 # internal SICK certificate set
@@ -210,25 +210,6 @@ CMD ["python3", "readDIO.py"]
 The image takes `arm32v7/debian` as the base build for the image. It then proceeds to install requirements for the applications. Here, a larger environment is created with added services, as Python images are easily extensible and provide a good working environment if something goes awry. After service installations, the needed pip libraries are installed (in this case, the only needed library is `requests`). 
 
 A working directory with the name `/app` is created. Afterwards, the Python scripts `readDIO.py` and `toggleState.py` are copied into this folder so they may be used as the program runs. Lastly, the Dockerfile specifies that upon being bound to a container, it will start the command `python3` and start running `readDIO.py`.
-
-### 2.2.2. Docker-compose.yml
-
-The docker-compose.yml in question is the following:
-```
-version: "2"
-services:
-  dio-py:
-    image: registry-name:1.0.0
-    volumes:
-      - /sys/class/gpio/:/sys/class/gpio/
-    network_mode: "bridge"
-    privileged: true
-    restart: always
-```
-
-Firstly, the docker-compose.yml file specifies the **version** of the file, which is `2`. It's important to note that the [Portainer](http://192.168.0.100:9000/) service does not, at the moment, allow .yml versions beyond 2, which is why the latest version has not been specified.
-
-The **service** that needs to be installed is `dio-py`. For it to run, an image needs to be specified. It takes the previously created `registry-name:1.0.0` **image**, then specifies a **volume** that will be attached to the container, as GPIO values need to be read. Thus, `/sys/class/gpio/` from the host machine is mapped to `/sys/class/gpio/` on the container. The **network_mode** is set to `bridge` which sets up a communication between the host and the container, isolated from the outside network. **Privileges** are elevated, and the container is specified to always **restart**, so the application works continuously. 
 
 
 # 3. Setting up C# Application Environment
