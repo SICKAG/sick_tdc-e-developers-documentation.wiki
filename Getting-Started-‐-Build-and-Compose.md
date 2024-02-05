@@ -19,7 +19,7 @@ docker build -t registry-name:1.0.0 .
 
 This command builds a Docker image from the directory you are positioned in, using all that is specified in the Dockerfile. For this example, the image was also tagged `registry-name:1.0.0`, which names the repository `registry-name`, with the tag `1.0.0`. The build process usually takes a bit more time, but it depends on the size of the base image, services that need to be installed and general required actions. If an error occurs, it is most likely due to the environment setup in the Dockerfile or a service that can't be reached.
 
-After the image is built, one can either push it to a repository or create a `.gz` file that is a compressed archive format which uses the GNU zip algorithm to compress files.
+After the image is built, one can either push it to a repository or create a `.tar` file that is a UNIX-based utility used for collecting a large number of files into one archive file.
 
 
 ## 1.2. Docker Pushing the Image
@@ -32,9 +32,9 @@ docker push registry-name:1.0.0
 
 This will push the registry-name:1.0.0 image to your registry, which is specified by its tag. Make sure the registries in `docker build` and `docker push` have the same name. 
 
-## 1.3. Creating a `tar.gz` file
+## 1.3. Creating a `.tar` file
 
-When not pushing to a registry, one can also create a `tar.gz` compressed file which can be uploaded to [Portainer](http://192.168.0.100:9000) to pull the image to your TDC-E device. To do so, type the following command into the terminal.
+When not pushing to a registry, one can also create a `.tar` compressed file which can be uploaded to [Portainer](http://192.168.0.100:9000) to pull the image to your TDC-E device. To do so, type the following command into the terminal.
 
 ```
 docker save -o myapp.tar registry-name:1.0.0
@@ -45,7 +45,7 @@ This will save the registry that is named `registry-name:1.0.0` as `myapp.tar`. 
 
 ## 1.4. Pulling the Image
 
-To provide an image to the Docker container, the image needs to be locally stored on the TDC-E. Two ways of completing this step will be discussed. Firstly, pulling the image from the registry will be described. Secondly, uploading a `tar.gz` file to [Portainer](http://192.168.0.100:9000) will be shown.
+To provide an image to the Docker container, the image needs to be locally stored on the TDC-E. Two ways of completing this step will be discussed. Firstly, pulling the image from the registry will be described. Secondly, uploading a `.tar` file to [Portainer](http://192.168.0.100:9000) will be shown.
 
 ### 1.4.1. Pulling Image from Terminal
 
@@ -57,7 +57,7 @@ This line will pull the docker image from the specified registry onto your TDC-E
 
 ### 1.4.1. Uploading file to Portainer
 
-If we created a `tar.gz` image, we can use this image to upload it directly to the TDC-E via the [Portainer Images](http://192.168.0.100:9000/#/images/build) sidebar menu. The environment you should be looking at now is shown below:
+If we created a `.tar` image, we can use this image to upload it directly to the TDC-E via the [Portainer Images](http://192.168.0.100:9000/#/images/build) sidebar menu. The environment you should be looking at now is shown below:
 
 ![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/08019147-93bf-4aca-86c2-62b6b101ace7)
 
