@@ -69,6 +69,10 @@ Wait until the file is uploaded. The file should now be listed in the list of im
 
 # 2. Creating a Container
 
+For the image to be able to run in the Docker environment, a container that the image will be bound to needs to be created. In the next steps, a `docker-compose.yml` file is created and then described in detail.
+
+## 2.1. Creating a `docker-compose.yml` File
+
 To assign the created image to a container, a **docker-compose.yml file** is created. The structure of the file is as following:
 
 ```
@@ -94,7 +98,7 @@ docker compose up [OPTIONS] [SERVICE...]
 Run this command in the TDC-E's terminal in the same folder as your **docker-compose.yml** file. The container and, by extension, your application, should now start running.
 
 
-### 2.2.2. Docker-compose.yml
+## 2.2. File Breakdown
 
 The docker-compose.yml in question is the following:
 ```
