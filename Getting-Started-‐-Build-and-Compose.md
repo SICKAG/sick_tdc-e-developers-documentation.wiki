@@ -54,6 +54,13 @@ This line will pull the docker image from the specified registry onto your TDC-E
 
 ### 1.4.1. Uploading file to Portainer
 
+If we created a `tar.gz` image, we can use this image to upload it directly to the TDC-E via the [Portainer Images](http://192.168.0.100:9000/#/images/build) sidebar menu. The environment you should be looking at now is shown below:
+
+![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/08019147-93bf-4aca-86c2-62b6b101ace7)
+
+Next up, we select the created `.tar` file and upload it by having selected the option 
+
+
 
 
 
