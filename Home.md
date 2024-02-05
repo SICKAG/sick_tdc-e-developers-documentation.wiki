@@ -33,13 +33,10 @@ The TDC-E Configuration section describes how to configure parts of the TDC-E so
 Getting Started is a section which mostly focuses on deploying applications and environment creation for the TDC-E device. It also focuses on installing and setting services via _Dockerfile_ and _docker_compose.yml_. 
 
 ## 3.3. Development Documentation
-The Development Documentation is the part of the documentation that describes code examples split into two main categories: one that focuses on applications that are implemented to use TDC-E's hardware interface, while the other part focuses on describing applications that do not use it to access needed data. To that end, this section focuses on the hows and whys of the programming experience.
+The Development Documentation is the part of the documentation that describes code examples split into two main categories: one that focuses on applications that are implemented to use TDC-E's hardware interface, while the other part focuses on describing applications that do not use it to access needed data. To that end, this section focuses on the hows and whys of the programming experience. This section also contains documentation of more complex examples that combine multiple service to fulfill functionalities.
 
 ## 3.4. Interface Snippets
-The examples, divided into sections pertaining the interface the service the application uses, are meant to be a help for starting application development with said service. Most examples are made with either Python or Go, with an additional Node-RED application as an alternative.
+The examples, divided into sections pertaining the interface the service the application uses, are meant to be a help for starting application development with said service. Most examples are made with either Python or Go, with an additional Node-RED application as an alternative. 
 
-## 3.5. Examples
-Examples are entire programs that were written to be deployed on the TDC-E, stored here for reference and studying. They include various technologies and programming languages and are fully documented.
-
-## 3.6. Tutorials
+## 3.5. Tutorials
 Tutorial examples are codes and environments written specifically for users to be able to download and set up their environment with no further actions needed.
