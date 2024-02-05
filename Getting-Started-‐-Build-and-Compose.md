@@ -5,7 +5,7 @@ In this section, activities regarding image and container creation for running a
 
 The Image building section focuses on the details of commands to use while building your Docker image, while the Image Composing section focuses on creating a container for the image to run in.
 
-#1. Image Building
+# 1. Image Building
 
 To set up any application or environment that should run with Docker, an image of your working environment is required, so that the dockerized image has all the necessary tools to run its functionalities. Now that you've written a Dockerfile, the next logical step is to build it, creating the summarized environment of your application that will run on the Docker.
 
