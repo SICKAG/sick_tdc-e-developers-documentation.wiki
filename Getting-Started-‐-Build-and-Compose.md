@@ -55,7 +55,7 @@ An easy way to pull the image is logging into the TDC-E, then writing the follow
 
 This line will pull the docker image from the specified registry onto your TDC-E, which means the program will now be locally stored on your device and ready for execution. Wait until the file is pulled, then proceed to creating a container for the file.
 
-### 1.4.1. Uploading file to Portainer
+### 1.4.1. Uploading Image File to Portainer
 
 If we created a `.tar` image, we can use this image to upload it directly to the TDC-E via the [Portainer Images](http://192.168.0.100:9000/#/images/build) sidebar menu. The environment you should be looking at now is shown below:
 
@@ -65,7 +65,7 @@ Select the option _Import_ and select the file that has been created using the p
 
 ![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/52df1b46-2700-4676-a2c0-e9202909a595)
 
-Wait until the file is uploaded. The file should now be listed in the list of images uploaded to the TDC-E. Proceed to creating a container for the file.
+Wait until the file is uploaded. The file should now be listed in the list of images uploaded to the TDC-E. The image will yet be unused, and a nifty way to check whether creation was successful is by sorting the images by creation date (option _Created_). Proceed to creating a container for the file.
 
 # 2. Creating a Container
 
