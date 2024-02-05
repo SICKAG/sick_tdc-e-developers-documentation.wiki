@@ -20,7 +20,9 @@ To get started, select the area of interest below, and happy exploring!
 * Development Documentation
   * [Examples Using the Hardware Interface](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Development-Documentation-%E2%80%90-Examples-Using-the-Hardware-Interface)
   * [Examples Without the Hardware Interface](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Development-Documentation-%E2%80%90-Examples-Without-Using-the-Hardware-Interface)
+* [Interface Snippets](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets) 
 * [Examples](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples)
+* [Tutorials](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/tutorials)
 
 # 3. Quick Description of Contents
 
@@ -33,6 +35,11 @@ Getting Started is a section which mostly focuses on deploying applications and 
 ## 3.3. Development Documentation
 The Development Documentation is the part of the documentation that describes code examples split into two main categories: one that focuses on applications that are implemented to use TDC-E's hardware interface, while the other part focuses on describing applications that do not use it to access needed data. To that end, this section focuses on the hows and whys of the programming experience.
 
-## 3.4. Examples
+## 3.4. Interface Snippets
 The examples, divided into sections pertaining the interface the service the application uses, are meant to be a help for starting application development with said service. Most examples are made with either Python or Go, with an additional Node-RED application as an alternative.
 
+## 3.5. Examples
+Examples are entire programs that were written to be deployed on the TDC-E, stored here for reference and studying. They include various technologies and programming languages and are fully documented.
+
+## 3.6. Tutorials
+Tutorial examples are codes and environments written specifically for users to be able to download and set up their environment with no further actions needed.
