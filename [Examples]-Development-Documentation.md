@@ -184,3 +184,481 @@ To add another IP address to the list, write it down into the dictionary. The di
 
 [Link to Application Files](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/examples/mqtt-qos2-go-gps)
 
+This is the documentation section for the MQTT MySql Go GPS Modem Application for the TDC-E device. In it, the usage of the program is described, an environment setup description is provided and implementation is discussed.
+
+The application tracks the current GPS location of the TDC-E, fetching the coordinates of the vehicles every X seconds, then publishing this data in a message to a **MQTT broker** with **Quality of Service** **(QoS)** 2. Since the TDC-E device's connection to remote server can be blocked at any time during travel, the MQTT broker ensures that the data is safely stored for some period of time as it resends the unsuccessfully published data to the broker after getting a connection. The storage size and number of unpublished messages of the MQTT buffer depends on the client device and user's configurations, but any incoming unpublished messages after the buffer is filled will override older unpublished messages. To bypass this problem, a _MySql_ database is added into which all **unpublished** messages after **5 minutes** are written.
+
+When the device gets back online, the broker will **resend the data in the buffer** automatically, before publishing all data that is stored in the _MySql_ database.
+
+## 3.1. Environment Setup
+
+To correctly run the applications described below, an initial setup of the working environment is needed. The following interfaces and application setup are needed to run the programs:
+
+* GPS
+* MQTT
+* _MySql_ Database
+
+Regarding GPS, a GPS antenna needs to be set up, enabled and connected to the TDC-E. An MQTT broker is needed to be able to store the messages that are published to it. For **modem** and **gps** data, websocket and REST API data respectively is needed. The _MySql_ database structure and a link to its setup is described in further detail below. If help is needed for setting up GPS, refer to the TDC-E Interface Configuration [for GPS](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Interface-Configuration#5-gps). For help on how to set up the MySQL service, please refer to the [MySql Environment Setup](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Environment-Setup#5-setting-up-mysql-environment).
+
+The MySql database used in the application has the following structure:
+
+![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/df09774b-6703-48a6-96c4-42d4c124a5e9)
+
+The `Id` field is the identifier of the MQTT message object and is used to identify a specific database object, as the messages are deleted from the database using this identifier. It is a positive `integer` which is auto incremented with each new value.
+
+The `Altitude` column is a `float` value that signifies the altitude of the object that the `gps` fetches. The `Course` attribute is a `variable string character` size 45 (`varchar(45)`). `Fix` points to the strength of the GPS object and can be the value od `0`, `1`, or `2`, with 1 being the strongest, two meaning the object has a minimum of 3 satellites, and `0` being no satellites present or picked up. It is an `integer` and also part of the GPS object. `GpsFixAvailable` is a `tinyint(1)` type, which translates to `boolean`. It tells whether `Fix` is available. `Hdop`, `Latitude` and `Lognitude` are GPS object attributes and are the `float` type. The `NumberOfSatellites` attribute tells how many satellites are available from the current object position and is the type `integer`. `SpeedKnots` and `SpeedMph` are GPS object attributes of the `float` type and signify speed. The `TimeSt` is also part of the GPS object and tells the timestamp the object is returned.
+
+`Rssi` is an attribute that is fetched from the modem data object and shows the strength of the signal. It is an `integer`. `DataLinkType` is a `varchar(45)` attribute that tells the link type of the modem used. Lastly, a `Rfid` attribute of the `varchar(45)` type is provided. This column represents the _Radio Frequency Identification_ which the program will be getting from a client device.
+
+To create this database, the following code was used:
+
+```plaintext
+CREATE TABLE mqtt (
+    Id int PRIMARY KEY AUTO_INCREMENT,
+    Altitude float,
+    Course varchar(45),
+    Fix int,
+    GpsFixAvailable bool,
+    Hdop float,
+    Latitude float,
+    Longitude float,
+    NumberOfSatellites int,
+    SpeedKnots float,
+    SpeedMph float,
+    TimeSt varchar(45),
+    Rssi integer,
+    DataLinkType varchar(45),
+    Rfid varchar(45) 
+);
+```
+
+## 3.2. Application Implementation
+
+The application encompasses publishing messages continuously to a MQTT broker, getting websocket GPS data, getting REST API modem data, storing unpublished MQTT messages into a database and deleting them from the database once a connection is reestablished. For that end, an application in the programming language _Go_ was created and will be described in detail.
+
+### 3.2.1. Application Structure
+
+The program is comprised of the following `.go` files:
+
+* `main.go` - the main package of the application
+* `db.go` - a package for connecting, modifying and selecting values from a `mysql` database; the data table used is of a specific structure so if changes are necessary, this package will have to be modified
+* `mqttset.go` - a package for creating a client, connecting to a MQTT broker, publishing messages to said broker and subscribing to a topic
+* `request.go` - a package for working with OAuth2.0 authorization and requests; expanded to fetch modem data
+* `websockets.go` - a package for creating a connection to, listening on, and writing to a websocket
+
+The _Go_ application also uses a `params.json` file which contains OAuth2.0 configuration data used to fetch the authorization token for accessing modem data. This file should not be removed as the program fetches all needed configuration data from it.
+
+### 3.2.2. Application Logic
+
+In this section, the application logic will be described. We will start with explaining what the `main.go` package does, and will be describing other packages as their methods are called in the app.
+
+#### 3.2.2.1. Setting up the Environment
+
+Firstly, all necessary global parameters are set and a connection to the database is opened. This is done by providing a database management system (in this case `mysql`) and a connection string of the following structure:
+
+```plaintext
+root:TDC_arch2023@tcp(192.168.0.100:3306)/gpsmqtt
+```
+
+The connection string tells us the following information:
+
+* the user is `root`
+* the password for the user is `TDC_arch2023`
+* a `tcp` connection is used
+* the address `192.168.0.100` is accessed
+* the port for the service is `3306` (which is the default _MySql_ port)
+* the database that is used is called `gpsmqtt`
+
+The application connects to the database using the following code:
+
+```plaintext
+func Connect(dbms string, connectionString string) *sql.DB {
+	db, err := sql.Open(dbms, connectionString)
+	if err != nil {
+		fmt.Println("Couldn't connect to SQL database: ", err)
+	}
+	return db
+}
+```
+
+Then, `defer conn.Close()` is used to close this connection once all operations with the connection are done. The program then creates a client using defined parameters, then connects to the MQTT broker using the following code:
+
+```plaintext
+func ConnectClientToBroker(client mqtt.Client) {
+	if token := client.Connect(); token.Wait() && token.Error() != nil {
+		fmt.Println("Error connecting to broker: ", token.Error())
+		os.Exit(1)
+	}
+}
+```
+
+This function checks whether the client connects to the broker. If there is an error with the connection, the function will print out an error and **exit the application**. The application needs to connect to the broker first to be able to access the broker, as it stays connected even when publishing isn't possible.
+
+It is also important to note that the configuration of the `client` needs to be correct so the client can connect to the broker. A correct `brokerAddress` thus needs to be provided. The application also sets up a `clientId` and `username` for the broker to be able to **identify which machine** is sending the data.
+
+Next up, two timers are created. One is a `messageTimer`. This timer is set to time 5 minutes and is tied to message publishing. If no message is published for 5 minutes, this timer will indicate that the client can't connect to the broker at the moment, and will start writing the incoming messages to the database. If a message is published, the timer resets. The other timer is called `dbTimer`. This timer is set to time 30 minutes. Each 30 minutes, this service checks whether anything is stored inside the database, then tries to publish the stored messages after converting them into the correct format. After every check, the timer is **reset** so that the process can begin anew.
+
+Next up, a `sync.WaitGroup` is set up, and 4 goroutines or lightweight threads are created to run simultaneously. They are added to the `WaitGroup`, and the services wait until each is finished before the program exits. The next sections describe the goroutines in greater detail.
+
+#### 3.2.2.2. Setting the Authorization Token
+
+To fetch the modem data of the TDC-E device, a **REST API call** to the device needs to be made. An **OAuth2.0** authorized call needs to be made to get the requested parameters, since it is a call to the TDC-E's [Swagger](http://192.168.0.100/devicemanager/swagger/index.html) page. The token that is generated with an API call, however, expires every 60 minutes, so a goroutine for periodically fetching the token data was created.
+
+```plaintext
+func setToken() {
+	for {
+		token = o2.Authorize()
+		/* Sleep for 59 minutes before reset */
+		if token != "" {
+			time.Sleep(59 * time.Minute)
+		}
+	}
+}
+```
+
+This is the structure of the code for fetching the token. The token is generated with the method `Authorize()` which will be described in further detail in a latter section, and if the token isn't an empty string, which happens when the application cannot fetch the token, the goroutine is made to sleep for 59 minutes. This is done so that the program tries to fetch the new token continuously when the website cannot be accessed, as waiting for an hour without access to a token could prove problematic.
+
+The `Authorize()` function firstly creates _OAuth2.0._ configuration data by opening the aforementioned `params.json` file. This is done like so:
+
+```plaintext
+func createOAuth2Config() (oauth2.Config, url.Values) {
+	jsonFile, err := os.Open("params.json")
+	if err != nil {
+		fmt.Println("Error opening config file: ", err)
+	}
+	defer jsonFile.Close()
+	return setConfValues(jsonFile)
+}
+```
+
+The `setConfValues()` method reads the `jsonFile` and sets the following parameters:
+
+```plaintext
+cfg := oauth2.Config{
+		ClientID:     conf.ClientId,
+		ClientSecret: conf.ClientSecret,
+		Endpoint: oauth2.Endpoint{
+			TokenURL: conf.TokenEndpoint,
+		},
+	}
+	
+username := "admin"
+password := "admin123X."
+```
+
+\*\*_NOTE:_\*\*\_ The `username` and `password` provided in the code are the [_SICK WebDash_](http://192.168.0.100/) username and password. Replace these parameters with those that have been set as the **WebDash** username and password.\_
+
+**_NOTE:_** _The parameters set in `params.json` **shouldn't be changed** as they are needed in this format for access to the values to work._
+
+After fetching the configuration data, a new `httpClient` is made, which makes a `POST` request to the `TokenURL` defined in `params.json`. The needed headers are set, and so is basic authentication. Then the client processes the response, and if the status code is `200`, the application continues by reading the response body and mapping the `access_token` string to a local variable which is then returned to the main program. Find the code for the implementation of this functionality below:
+
+```plaintext
+func Authorize() string {
+	cfg, data := createOAuth2Config()
+	httpClient := &http.Client{}
+	req, err := http.NewRequest("POST", cfg.Endpoint.TokenURL, strings.NewReader(data.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.SetBasicAuth(cfg.ClientID, cfg.ClientSecret)
+
+	resp, err := httpClient.Do(req)
+	if err != nil {
+		fmt.Println("Error making request:", err)
+		return ""
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		fmt.Println("Request failed with status code:", resp.Status)
+		return ""
+	}
+
+	response, err := io.ReadAll(resp.Body)
+	if err != nil {
+		fmt.Println("Error reading response:", err)
+		return ""
+	}
+
+	var responseMap map[string]interface{}
+	if err := json.Unmarshal(response, &responseMap); err != nil {
+		fmt.Println("Error decoding JSON response: ", err)
+		return ""
+	}
+
+	accessToken, ok := responseMap["access_token"].(string)
+	if !ok {
+		fmt.Println("Access token not found in response")
+		return ""
+	}
+
+	return accessToken
+}
+```
+
+As has already been stated, if the request is made successfully and the token is set, the program sleeps for 59 minutes before generating a token anew, as it expires after 60 minutes. If the access token can't be fetched and the program returns an empty string, the application keeps trying to fetch the token.
+
+#### 3.2.2.3. Fetching GPS Data
+
+To fetch the GPS data needed for generating a publishable message, two GPS variables are created:
+
+* `currentGps` - the currently fetched GPS object
+* `lastBestGps` - the latest GPS object with a positive `fix` value
+
+Both objects are structured in the same way:
+
+```plaintext
+type gps struct {
+	Altitude           float32 `json:"Altitude"`
+	Course             *string `json:"Course"`
+	Fix                int     `json:"Fix"`
+	GpsFixAvailable    bool    `json:"GpsFixAvailable"`
+	Hdop               float32 `json:"Hdop"`
+	Latitude           float32 `json:"Latitude"`
+	Longitude          float32 `json:"Longitude"`
+	NumberOfSatellites int     `json:"NumberOfSatellites"`
+	SpeedKnots         float32 `json:"SpeedKnots"`
+	SpeedMph           float32 `json:"SpeedMph"`
+	Time               string  `json:"Time"`
+}
+```
+
+The `lastBestGps` variable is used when the `currentGPS` value has a worse value than the `lastBestGps` so the GPS object parameters are as precise as possible.
+
+These objects are fetched through a websocket call. find the implementation of this part of the application below:
+
+```plaintext
+func fetchGpsData() {
+	conn, _ := ws.OpenWebsocket("ws", "192.168.0.100:31768", "/ws/tdce/gps/data")
+	defer conn.Close()
+
+	for {
+		currentGps = getWsData(conn)
+		/* If the fix of the currently fetched gps object is equal to or better than the value in lastBestGps, set lastBestGps to this current value */
+		// 0 - no fix, 1 - best fix, 2 - ok fix
+		if currentGps.Fix <= lastBestGps.Fix && currentGps.Fix != 0 {
+			lastBestGps = currentGps
+		}
+	}
+
+}
+```
+
+This function opens a websocket on the address `ws:192.168.0.100:31768/ws/tdce/gps/data`, then defers its closing. The function `getWsData()` calls `websockets.go`'s `ListenOnWs()`, which fetches the current data sent to the websocket. This function looks the following:
+
+```plaintext
+func ListenOnWS(conn *websocket.Conn) ([]byte, error) {
+
+	_, message, err := conn.ReadMessage()
+	if err != nil {
+		log.Println("Error reading message: ", err)
+		return nil, err
+	}
+	/* returns bytes from the websocket */
+	return message, nil
+
+}
+```
+
+The function listens on the websocket connection object, reads the latest message and returns it in `[]byte` format. It is then mapped to a variable of the previously shown `gps` struct type, before it is returned to the `fetchGpsData()` function, setting the `currentGps` as the one that was fetched, and checking whether the `lastBestGps` should be updated. In this case, the value is updated if the following logical expression is true:
+
+```plaintext
+currentGps.Fix <= lastBestGps.Fix && currentGps.Fix != 0
+```
+
+This is done so since `0` means **no GPS fix is available**, and since `2` is the **strongest GPS fix**.
+
+#### 3.2.2.4. Client Simulation Application
+
+To simulate a TCP client, a small application for sending messages to a TCP server was created. This application can be found under the name `main.go` inside the `client-simulation` folder.
+
+This file connects to a `TCP` connection, set to [`localhost:5247`](http://localhost:5247), using the `net` package, and sends it data that is set to `"Hello, there!"`. This message is then sent to the server by writing data to the set-up connection.
+
+#### 3.2.2.5. Serving TCP Port
+
+To fetch the `RFID` mentioned previously in the document, a TCP server is created. This server listens to any incoming messages, and upon receiving a message, creates a message to be published to the MQTT broker, setting all necessary data.
+
+The goroutine responsible for serving calls the following function:
+
+```plaintext
+func serveTcp() {
+	listener, err := net.Listen("tcp", "localhost:5247")
+	if err != nil {
+		fmt.Println("Error:", err)
+		return
+	}
+	defer listener.Close()
+
+	fmt.Println("Server is listening on port 5247")
+
+	for {
+		conn, err := listener.Accept()
+		if err != nil {
+			fmt.Println("Error:", err)
+			continue
+		}
+		go handleClient(conn)
+	}
+}
+```
+
+This function creates a `listener` variable which is set to listen on [`localhost:5247`](http://localhost:5247) via TCP protocol. The closing of the connection is deferred so that the application only cleans the listener once all needed operations are done. It implements an infinite loop which accepts incoming messages, printing errors if there are any and handling clients.
+
+```plaintext
+func handleClient(conn net.Conn) {
+	defer conn.Close()
+	buffer := make([]byte, 1024)
+	clientDisconnected := false
+
+	for !clientDisconnected {
+		n, err := conn.Read(buffer)
+		if err != nil {
+			if err == io.EOF {
+				clientDisconnected = true
+			} else {
+				fmt.Println("Error:", err)
+			}
+		}
+		if n > 0 {
+			fmt.Printf("Received: %s\n", buffer[:n])
+			rfid = string(buffer[:n])
+			fetchModemData()
+			msge, err := createMessage(rfid)
+			check(err)
+			publishToMqtt(msge)
+		}
+	}
+}
+```
+
+This is the function that is called once a client sends a message to the TCP server. For as long as the client doesn't disconnect, it reads the buffer from the client, and if it isn't empty, it stores the sent message as `rfid`. Then, modem data is fetched.
+
+This is done by making a **ROPC request** to the _Swagger_ URL responsible for returning full modem data. The returned JSON object should be of the following structure:
+
+```plaintext
+type modemFull struct {
+	GsmRegistrationStatus   string `json:"gsmRegistrationStatus"`
+	UtranRegistrationStatus string `json:"utranRegistrationStatus"`
+	AccessTechnology        string `json:"accessTechnology"`
+	DataLinkType            string `json:"dataLinkType"`
+	OperatorName            string `json:"operatorName"`
+	SimStatus               string `json:"simStatus"`
+	LatestError             string `json:"latestError"`
+	Imei                    string `json:"imei"`
+	Ccid                    string `json:"ccid"`
+	Imsi                    string `json:"imsi"`
+	Rssi                    int    `json:"rssi"`
+	Ip                      string `json:"ip"`
+	Gateway                 string `json:"gateway"`
+	Dns1                    string `json:"dns1"`
+	Dns2                    string `json:"dns2"`
+	LocalIp                 string `json:"localIp"`
+	RemoteIp                string `json:"remoteIp"`
+	Segment                 string `json:"segment"`
+	SegmentType             string `json:"segmentType"`
+	Persist                 bool   `json:"persist"`
+	Name                    string `json:"name"`
+	Type                    string `json:"type"`
+	Enabled                 bool   `json:"enabled"`
+	State                   string `json:"state"`
+}
+```
+
+For now, the modem data that is displayed in the published message is only `DataLinkType` and `Rssi`, but the program can easily be modified to store additional data about the modem. This request is made by sending the needed access token fetched beforehand and the URL of the service to the `getModemData` function. Find the implementation of this function below.
+
+```plaintext
+func getModemData(accessToken string, urlConn string) ([]byte, error) {
+	httpClient := &http.Client{}
+	req, err := http.NewRequest("GET", urlConn, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+accessToken)
+
+	resp, err := httpClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	responseBody, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+	return responseBody, nil
+}
+```
+
+The function first sets up a HTTP Client and makes a `GET` request to the provided `URL`. Authorization is set by adding a header and setting the value to `"Bearer " + accessToken`. The request is read and returned as an array of bytes that is then mapped to a variable of the `modemFull` struct type. The needed modem data is set.
+
+Next, the goroutine creates a message by setting all needed data. The following code shows the structure of the message that will be published to the MQTT.
+
+```plaintext
+type messageObject struct {
+	Rfid      string `json:"Rfid"`
+	Gps       gps    `json:"Gps"`
+	ModemData modem  `json:"ModemData"`
+}
+```
+
+Then, the data is published to the MQTT broker. This is the structure of the `publishToMqtt` function:
+
+```plaintext
+func tryToPublish(msge []byte) {
+	success := mq.PublishMessage(topic, msge, client, byte(quos))
+	if success == 1 {
+		messageTimer.Reset(5 * time.Minute)
+	}
+}
+
+func publishToMqtt(msge []byte) {
+	select {
+	case <-messageTimer.C:
+		modifyDB(conn, "INSERT", msge, 0)
+		tryToPublish(msge)
+	default:
+		tryToPublish(msge)
+	}
+}
+```
+
+The function has two possible cases: the first is that the message timer has run out, and the message is inserted into the `mqtt` data table, as in five minutes, the buffer might start overwriting older messages. The first case then tries to **publish** the message, and if it succeeds, the timer is reset, and the messages aren't sent to the database anymore. By default, the message immediately tries to be published, resetting the timer if the publishing is successful.
+
+The publishing of the message is done in the following way: a `topic`, `message`, `client` and `quality of service` is chosen, and a success channel is made to signify whether the message has been published.
+
+An internal function is then created. The `token` variable is used for that matter. The `github.com/eclipse/paho.mqtt.golang`'s built in `Publish()` method is used for publishing a message to the set broker. A `WaitTimeout()` is set to wait for 5 seconds before cancelling the published message. If the message is published in that interval, the application prints out that the message is published and returns `1` to signify success, and if the timeout runs out, the message isn't published and the `successChan` is returned a 0.
+
+#### 3.2.2.6. Checking Database
+
+The last goroutine that is run by the application is one that checks whether the database contains data, converts the database objects to message objects that can be worked with in _Go_, then tries to publish the messages that have been queued in the database one by one. If a message is successfully published, it deletes this message from the database, and if not, the object remains stored in it.
+
+After checking all messages, the timer is reset to 30 minutes to schedule the next checkup of whether the database contains new data.
+
+The code for the described scenario is written below:
+
+```plaintext
+func checkDatabase() {
+	for {
+		select {
+		case <-dbTimer.C:
+			queuedMessages := db.SelectValues(conn, "SELECT * FROM mqtt")
+			messageObjects := convertToMessageObjects(queuedMessages)
+
+			for i, msg := range messageObjects {
+				jsonData, err := json.Marshal(msg)
+				if err != nil {
+					fmt.Println("Error marshaling JSON: ", err)
+					return
+				}
+				success := mq.PublishMessage(topic, jsonData, client, byte(quos))
+				if success == 1 {
+					modifyDB(conn, "DELETE", nil, queuedMessages[i].Id)
+				}
+			}
+			dbTimer.Reset(30 * time.Minute)
+		}
+	}
+}
+```
+
+
+
+
