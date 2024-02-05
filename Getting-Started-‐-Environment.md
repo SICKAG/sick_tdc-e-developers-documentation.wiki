@@ -206,7 +206,7 @@ The image takes `arm32v7/debian` as the base build for the image. It then procee
 
 A working directory with the name `/app` is created. Afterwards, the Python scripts `readDIO.py` and `toggleState.py` are copied into this folder so they may be used as the program runs. Lastly, the Dockerfile specifies that upon being bound to a container, it will start the command `python3` and start running `readDIO.py`.
 
-After the Dockerfile is created, the image needs to be built, pushed and pulled to the TDC-E. For help with the process, refer to [Getting Started - Build and Compose](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose). 
+After the Dockerfile is created, the image needs to be built, pushed and pulled to the TDC-E, and a container needs to be created for the image. For help with the process, refer to [Getting Started - Build and Compose](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose). 
 
 # 3. Setting up C# Application Environment
 
@@ -243,7 +243,7 @@ EXPOSE 5239
 ENTRYPOINT ["dotnet", "webDioLed.dll"]
 ```
 
-After the Dockerfile is created, the image needs to be built, pushed and pulled to the TDC-E. For help with the process, refer to [Getting Started - Build and Compose](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose). 
+After the Dockerfile is created, the image needs to be built, pushed and pulled to the TDC-E, and a container needs to be created for the image. For help with the process, refer to [Getting Started - Build and Compose](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose). 
 
 
 ## 3.2. Dockerile Breakdown
@@ -305,7 +305,7 @@ ENTRYPOINT ["/detect-direct"]
 
 **Note: _The image built using this Dockerfile was built on the TDC-E. Some configurations on local computers disable some features and downloads, rendering e.g. RUN apk add bash ineffective._**
 
-After the Dockerfile is created, the image needs to be built, pushed and pulled to the TDC-E. For help with the process, refer to [Getting Started - Build and Compose](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose). 
+After the Dockerfile is created, the image needs to be built, pushed and pulled to the TDC-E, and a container needs to be created for the image. For help with the process, refer to [Getting Started - Build and Compose](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose). 
 
 
 ## 4.2. Dockerfile Breakdown
@@ -383,27 +383,10 @@ RUN echo './init.sh &' >> /entrypoint.sh
 RUN echo 'exec "$@"' >> /entrypoint.sh
 ```
 
-### 5.1.2. Building and Pushing the Image
+After the Dockerfile is created, the image needs to be built, pushed and pulled to the TDC-E. For help with the process, refer to [Getting Started - Build and Compose](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose). 
 
-The file should now be built and pushed to a registry, so that it can be pulled from another device. The best way is writing a .bat file which will use the commands `build` and `push` to a certain address. You can also run the first two commands separately in a terminal, without the need of creating a .bat file.
 
-```
-docker build -t registry-name:1.0.0 .
-docker push registry-name:1.0.0
-timeout /t 30
-```
-
-Make sure the registries in `docker build` and `docker push` have the same name. Wait for a few moments for the image to build and then push the image to the specified registry. If an error occurs, it is most likely due to the environment setup in the Dockerfile or a service that can't be reached.
-
-### 5.1.3. Pulling the Image
-
-To provide an image to the Docker container, the image needs to be locally stored on the TDC-E. An easy way to pull the image is logging into the TDC-E, then writing the following line:
-
-`docker pull registry-name:1.0.0`
-
-Wait until the file is pulled, then proceed to the next step.
-
-### 5.1.4. Providing a Container for the Image
+### 5.1.2. Providing a Container for the Image
 
 To assign the created image to a container, a **docker-compose.yml file** is created. The structure of the file is as following:
 
