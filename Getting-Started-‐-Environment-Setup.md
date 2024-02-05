@@ -290,20 +290,17 @@ For this example, the DIO code found [here](https://github.com/SICKAG/sick_tdc-e
 Paste the following code into the file:
 
 ```
-FROM arm32v7/golang:1.21-alpine AS build
-WORKDIR /go/src/app
-COPY . .
+FROM golang:1.19
+WORKDIR /app
 
-# Build the application
+COPY . ./
+RUN go mod download
+
+COPY *.go ./
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -o detect-direct main.go
 
-FROM alpine
-COPY --from=build /go/src/app/detect-direct /detect-direct
-RUN apk add bash
-ENTRYPOINT ["/detect-direct"]
+CMD ["/detect-direct"]
 ```
-
-**Note: _The image built using this Dockerfile was built on the TDC-E. Some configurations on local computers disable some features and downloads, rendering e.g. RUN apk add bash ineffective._**
 
 After the Dockerfile is created, the image needs to be built, pushed and pulled to the TDC-E, and a container needs to be created for the image. For help with the process, refer to [Getting Started - Build and Compose](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose). 
 
@@ -314,34 +311,25 @@ The Dockerfile for the application looks the following:
 
 
 ```
-FROM arm32v7/golang:1.21-alpine AS build
-WORKDIR /go/src/app
-COPY . .
+FROM golang:1.19
+WORKDIR /app
 
-# Build the application
+COPY . ./
+RUN go mod download
+
+COPY *.go ./
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -o detect-direct main.go
 
-FROM alpine
-COPY --from=build /go/src/app/detect-direct /detect-direct
-RUN apk add bash
-ENTRYPOINT ["/detect-direct"]
+CMD ["/detect-direct"]
 ```
 
-For its build image, the file uses `arm32v7/golang:1.21-alpine`, as it is a lightweight Linux distribution which uses the *Go* programming language and specifies the version used to write the code. The work directory is `/go/src/app` and all files are copied into that particular work directory. This is where you will find the application if you enter the docker container. 
-
-The application is then built locally, specifying the correct environment for the built, and a `detect-direct` file is created, which is the program that will be running in the container. It does so by running the following statement:
+For its build image, the file uses `golang:1.19`. The work directory is `/app` and all files are copied into that particular work directory. This is where you will find the application if you enter the docker container. The Dockerfile then specifies that all go mods should be downloaded so that the program is able to run properly. Everything with the `.go` extension is copied into the folder and the application is then built locally, specifying the correct environment for the built. A `detect-direct` file is created, which is the program that will be running in the container. It does so by running the following statement:
 
 ```
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -o detect-direct main.go
 
 ```
 The Go programming language can build applications easily by just providing the keywords `go build`, which is why it is a good practice to built the file, then send it to the TDC-E. However, since in this case the application was built on Windows OS, and TDC-E runs on its own TDC OS, using ARMv7 architecture, building a Go program would result in a `.exe` file, which is unsuitable for a Linux environment. To fix this issue, Go operating system (`GOOS`) is set to `linux`, Go architecture (`GOARCH`) is set to `arm`, and the Go ARM version (`GOARM`) is set to 7.
-
-For the runtime image, `alpine` is used and the file is coped from the build image and inserted into the current directory. The next line specifies that `bash` needs to be installed. Since `alpine` is a minimal image, it does not come with bash, and the application will not be able to run correctly. All files from the `/go/src/app/detect-direct` are copied to `/detect-direct` using the following line: 
-
-```
-COPY --from=build /go/src/app/detect-direct /detect-direct
-```
 
 In the end, the entry point of the program is specified, naming the application name. This ensures that the container will run the file specified in the entry point once the image is assigned to a container.
 
