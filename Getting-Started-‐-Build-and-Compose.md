@@ -61,13 +61,11 @@ If we created a `tar.gz` image, we can use this image to upload it directly to t
 
 ![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/08019147-93bf-4aca-86c2-62b6b101ace7)
 
-Next up, we select the created `.tar` file and upload it by having selected the option 
+Select the option _Import_ and select the file that has been created using the previous command. 
 
+![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/52df1b46-2700-4676-a2c0-e9202909a595)
 
-
-
-
- Wait until the file is uploaded, then proceed to creating a container for the file.
+Wait until the file is uploaded. The file should now be listed in the list of images uploaded to the TDC-E. Proceed to creating a container for the file.
 
 # 2. Creating a Container
 
