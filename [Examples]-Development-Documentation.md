@@ -15,7 +15,6 @@ This application uses Node-RED to set up a connection to a MQTT broker and fetch
 To run the application successfully, the following interfaces and services need to be set up:
 
 * GPS
-* websockets
 * MQTT
 
 If help is needed for setting up GPS, refer to the TDC-E Interface Configuration [for GPS.](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Interface-Configuration#5-gps) The MQTT broker in the application is not set, as an MQTT server is needed. The server can easily be set up inside the Node-RED application by clicking on the `mqtt` node and adding a new broker address.
@@ -45,6 +44,23 @@ The `add-gps-timestamp` node then parses the data into a readable and functional
 # 2. MySql Go DIO Application
 
 [Link to Application Files](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/examples/mysql-go-dio/worksp)
+
+The LED DIO application is an application that can read and write sensor status by checking a websocket that provides necessary information for DIO data. The application uses a TDC-E device, a sensor, and a LED, and utilizes websockets and a MySql database for its running. When the sensor senses an object in its field, the application waits for the duration of which the object was in the field, then turns on the connected LED which needs to glow a total of seconds that the object was in the field. If another object enters its field during the glowing, the application adds the duration of which the another object was in the field to the current duration time, keeping the LED light on for additional X seconds of time. After the LED stops glowing, the object is written into the MySql database.
+
+## 2.1. Environment Setup
+
+To run the application successfully, the following interfaces and services need to be set up:
+
+* DIO
+* MySql database
+* LED
+
+The LED needed for the application is connected with the Digital Input Output (DIO) interface, so DIO setup is required before turning on the application. If help for DIO setup is needed, one can refer to the [DIO section](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Interface-Configuration#1-digital-input-output) of the TDC-E Interface Configuration.
+
+
+For help on how to set up the MySQL service, please refer to the [MySql Environment Setup](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Environment-Setup#5-setting-up-mysql-environment).
+
+
 
 # 3. MQTT MySql Go GPS Modem Application
 
