@@ -39,7 +39,7 @@ The programs listens to two inputs: those are a `websocket out` node that contin
 
 The `add-gps-timestamp` node then parses the data into a readable and functional format, and the object created by the function is written into the debug screen on the right panel of the screen. The object is optionally sent to the `mqtt` broker, whose parameters should be set by the user of the application. The `MQTT broker address` and `QoS` should be set.
 
-***NOTE:*** *Node-RED does not process QoS 2 and QoS3 and additional functionalities need to be implemented to that effect.*
+***NOTE:*** *Node-RED does not process QoS 2 and QoS 3 and additional functionalities need to be implemented to that effect.*
 
 
 # 2. MySql Go DIO Application
