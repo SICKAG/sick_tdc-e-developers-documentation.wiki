@@ -216,7 +216,7 @@ To set up a working environment to run C# programs in, a Dockerfile and a .yml f
 
 To create an image from your developed application, we first need to create a Dockerfile. The Dockerfile will be used as an image that the TDC-E will be able to read, run and process once a container for it is developed. For now, let us focus on the image development. Create a file simply named Dockerfile, without an extension. Make sure **the Dockerfile is in the same folder as the application you want to turn into an image**, so that no problems arise during the process of creating the image.
 
-The following example does not offer the code for the application, but demonstrates how to create a C# environment to run on TDC-E.
+For this example, the DIO code found [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/tutorials/c-sharp-dio-led) will be used.
 
 Paste the following code into the Dockerfile:
 
