@@ -78,7 +78,7 @@ To assign the created image to a container, a **docker-compose.yml file** is cre
 ```
 version: "2"
 services:
-  dio-py:
+  myapp:
     image: registry-name:1.0.0
     volumes:
       - /sys/class/gpio/:/sys/class/gpio/
@@ -87,16 +87,29 @@ services:
     restart: always
 ```
 
-There are two ways to create and start the container. The first is via [Portainer](http://192.168.0.100:9000/#/containers), which follows the same format as setting up the Node-RED environment described [here](#1-setting-up-node-red), but using the docker-compose.yml file that is written in this section. 
+Two ways of creating and starting the container are described. The first is done via a direct terminal docker command, while the other allows for uploading the written `docker-compose.yml` to [Portainer](http://192.168.0.100:9000).
 
-The second way of creating and starting the container is by using the following line:
+### 2.1.1. Creating and Starting Container via Terminal
+
+To create and start a container via terminal, log onto your TDC-E device and locate the directory in which your `docker-compose.yml` file is. Now type the following command:
 
 ```
 docker compose up [OPTIONS] [SERVICE...]
 ```
 
-Run this command in the TDC-E's terminal in the same folder as your **docker-compose.yml** file. The container and, by extension, your application, should now start running.
+This command builds, creates, and attaches images to containers for the specified services. The container and, by extension, your application, should now start running.
 
+### 2.1.2. Creating and Starting Container via Portainer
+
+This section describes how to create and start the wanted container via file upload to [Portainer](http://192.168.0.100:9000/#/containers).
+
+To add a new stack to the Portainer, select primary and pick the **Stacks** option. Then select **Add Stack**. Here you can write your stack in the Web Editor, upload it from your computer or use a git repository to form the docker-compose file. Paste the copied code into the Web Editor.
+
+Additionally, you can add environmental variables and enable access control to restrict the management of this resource to administrators or to a set of users and/or teams. In the example below, the name of the stack is set to `myapp` and the code has been pasted into the editor.
+
+![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/7b8b6e29-fdaf-4ed3-8f42-97e7465774a2)
+
+Once set up, select **Deploy the stack** to start the upload process. Once the upload is completed, you can click on your stack to view or edit options. With this option, we match the container with the corresponding image specified in it.
 
 ## 2.2. File Breakdown
 
@@ -104,7 +117,7 @@ The docker-compose.yml in question is the following:
 ```
 version: "2"
 services:
-  dio-py:
+  myapp:
     image: registry-name:1.0.0
     volumes:
       - /sys/class/gpio/:/sys/class/gpio/
@@ -115,5 +128,4 @@ services:
 
 Firstly, the docker-compose.yml file specifies the **version** of the file, which is `2`. It's important to note that the [Portainer](http://192.168.0.100:9000/) service does not, at the moment, allow .yml versions beyond 2, which is why the latest version has not been specified.
 
-The **service** that needs to be installed is `dio-py`. For it to run, an image needs to be specified. It takes the previously created `registry-name:1.0.0` **image**, then specifies a **volume** that will be attached to the container, as GPIO values need to be read. Thus, `/sys/class/gpio/` from the host machine is mapped to `/sys/class/gpio/` on the container. The **network_mode** is set to `bridge` which sets up a communication between the host and the container, isolated from the outside network. **Privileges** are elevated, and the container is specified to always **restart**, so the application works continuously. 
-
+The **service** that needs to be installed is `myapp`. For it to run, an image needs to be specified. It takes the previously created `registry-name:1.0.0` **image**, then specifies a **volume** that will be attached to the container, as GPIO values need to be read. Thus, `/sys/class/gpio/` from the host machine is mapped to `/sys/class/gpio/` on the container. The **network_mode** is set to `bridge` which sets up a communication between the host and the container, isolated from the outside network. **Privileges** are elevated, and the container is specified to always **restart**, so the application works continuously. 
