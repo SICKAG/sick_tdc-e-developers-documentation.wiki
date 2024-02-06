@@ -244,7 +244,7 @@ ENTRYPOINT ["dotnet", "ReadAIN.dll"]
 After the Dockerfile is created, the image needs to be built, pushed and pulled to the TDC-E, and a container needs to be created for the image. For help with the process, refer to [Getting Started - Build and Compose](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose). 
 
 
-## 3.2. Dockerile Breakdown
+## 3.2. Dockerfile Breakdown
 
 The Dockerfile for the application looks the following:
 
@@ -273,7 +273,7 @@ To set up a Go application environment so that the created Go program can be saf
 
 To create an image from your developed application, we first need to create a Dockerfile. The Dockerfile will be used as an image that the TDC-E will be able to read, run and process once a container for it is developed. For now, let us focus on the image development. Create a file simply named Dockerfile, without an extension. Make sure **the Dockerfile is in the same folder as the application you want to turn into an image**, so that no problems arise during the process of creating the image.
 
-For this example, the DIO code found [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/digital-input-output/direct/go-direct-command) will be used.
+For this example, the DIO code found [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/tutorials/go-direct-command) will be used.
 
 Paste the following code into the file:
 
