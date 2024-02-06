@@ -236,7 +236,7 @@ The command line can also be changed to specify which CAN is used. If using `can
 
 [Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/gps/raw_data)
 
-This GPS application uses both websockets and direct access to work with GPS data. In this section, the entire application will be shown and described to show a good example of what a GPS application in Node-RED can do, but in the [examples](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples) folder, there are two files which you can go through. The first one, called `flows (40).json` is the application in its entirety, while the second one, `gps-raw-focus.json`, is used to show the focus on the raw GPS fetching, as this is the part that implements direct TDC data access.
+This GPS application uses both websockets and direct access to work with GPS data. In this section, the entire application will be shown and described to show a good example of what a GPS application in Node-RED can do, but in the [code-snippets](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets) folder, there are two files which you can go through. The first one, called `flows (40).json` is the application in its entirety, while the second one, `gps-raw-focus.json`, is used to show the focus on the raw GPS fetching, as this is the part that implements direct TDC data access.
 
 The application provides the ability to check raw data messages as they are received to check additional parameters of the geolocation data and display simplified objects on the map. The raw format of the incoming NMEA messages feature these headers:
 
