@@ -53,4 +53,29 @@ echo 0 > /sys/class/gpio/gpio496/value
 
 ### 1.3.3. Running the Application
 
-To run the application, click on the `.bat` file if using the operating system Windows, or `.sh` if using the operating system Linux. This should automatically build the Go image and save it to an archive called `directdioled.tar`. This archive can then be uploaded to the TDC-E by using [Portainer](http://192.168.0.100:9000/#/home). For help with the uploading process, refer to [this section](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#212-creating-and-starting-container-via-portainer).
+**Step 1. Building, Pushing, Saving **
+
+The files for this tutorial contain two ways to build, push or save the application developed for the TDC-E. These files have the extensions `.bat` and `.sh` respectively. Below is a list of the files available for building, pushing and saving the application:
+
+* `build-registry.bat` - builds the image and pushes it to a registry, for Windows OS
+* `build-registry.sh` - builds the image and pushes it to a registry, for Linux OS
+* `build-tar.bat` - builds the image and saves it as `.tar` file, for Windows OS
+* `build-tar.sh` - builds the image and saves it as `.tar` file, for Linux OS
+
+_**NOTE: **The registry files need to be modified with text or code editing software, as the registry name should be modified to match the name of the available registry. See details [below]()._
+
+_1.3.3.1. Creating Image with a Registry_
+
+If there is an available registry that will store the images, click on the `build-registry.bat` if you're running Windows OS, or `build-registry.sh` if you're running Linux OS. The image will be built automatically and sent to your registry with the annotated name. Now, the image is in your registry, and can be pulled from any other device with access to it. Now it needs to be downloaded to the device that is going to run it, namely your TDC-E device.
+
+Then log onto your TDC-E device. See [this short section](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#141-pulling-image-from-terminal) for pulling the image to your device. Now proceed to Step 2.
+
+_1.3.3.2. Creating Image with a `.tar` File_
+
+To create an image without a registry, click on the `build-tar.bat` file if using the operating system Windows, or `build-tar.sh` if using the operating system Linux. This should automatically build the image and save it to an archive called `directdioled.tar`. This archive can then be uploaded to the TDC-E by using [Portainer](http://192.168.0.100:9000/#/home). For help with the uploading process, refer to [this section](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#212-creating-and-starting-container-via-portainer). Now proceed to Step 2.
+
+** Step 2. Creating a Container **
+
+Containers are needed to provide a runtime environment for the images you've created. The images are now safely stored on your TDC-E device and will need to be bound to a container next. Find the `docker-compose.yml` file in the linked application files which is used to create a suitable environment for your application. Use this file and follow the steps described [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#2-creating-a-container). Choose one of the two described ways to create a container.
+
+The container should now start running automatically if all is correct, and the application should be running on your device.
