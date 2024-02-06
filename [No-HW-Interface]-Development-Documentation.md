@@ -542,7 +542,7 @@ To calculate the **yaw** value from the magnetometer's data, the `math.atan2()` 
 After printing, the program sleeps for five seconds, then repeats the process indefinitely.
 
 # 9. Bluetooth
-[Python Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/1wire/websockets/go)
+[Python Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/bluetooth)
 
 The example provided shows how to read Bluetooth advertisement data and is implemented in Python. But before that, the environment to work with Bluetooth needs to be set up.
 
@@ -681,4 +681,4 @@ The temperature data is extracted from the scan data by taking the third (`[2]`)
 
 The examples described here have been implemented as simple code snippets to demonstrate the usage of the described interfaces. Still, even with more complicated application needs, often times the same techniques are used, so it is beneficial to take a look at the way they work. These examples show usage of direct access to TDC-E data, which is faster than fetching data remotely, but are dependent on good environment setup, knowledge of data structure and data location. 
 
-Make sure to check out [TDC-E Configuration](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Configuration) to set up your working environment properly before implementing the described logic. Happy coding!
+Make sure to check out [TDC-E Configuration](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Interface-Configuration) to set up your working environment properly before implementing the described logic. Happy coding!
