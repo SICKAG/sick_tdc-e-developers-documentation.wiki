@@ -90,7 +90,7 @@ Two ways of creating and starting the container are described. The first is done
 
 ### 2.1.1. Creating and Starting Container via Terminal
 
-To create and start a container via terminal, log onto your TDC-E device and locate the directory in which your `docker-compose.yml` file is. Now type the following command:
+To create and start a container via terminal, log onto your TDC-E device and create a `docker-compose.yml` file. Paste the needed code into the file, then stay in the same directory the file is located in. Now type the following command:
 
 ```
 docker compose up [OPTIONS] [SERVICE...]
