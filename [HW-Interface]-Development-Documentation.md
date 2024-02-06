@@ -769,7 +769,7 @@ err := json.Unmarshal(o2.MakeROPCRequest("http://192.168.0.100/devicemanager/api
 
 This message is then printed. This process is repeated every two seconds, meaning that all modem messages are displayed by calling the REST API each 2 seconds.
 
-\*\*_NOTE:_\*\*\_ For a message to appear in the list of message objects, the modem first needs to be sent a message. This can be done with any device with a SIM that can send messages by sending a message addressed to the TDC-E's SIM's phone number.\_
+_**NOTE:** For a message to appear in the list of message objects, the modem first needs to be sent a message. This can be done with any device with a SIM that can send messages by sending a message addressed to the TDC-E's SIM's phone number._
 
 **The third goroutine** is used for posting SMS messages to a specified SIM number, and is done only once. This goroutine calls the `postMessage()` function to complete its assigned task. The function is implemented as below:
 
