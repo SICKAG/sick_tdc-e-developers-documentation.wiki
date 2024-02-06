@@ -13,9 +13,9 @@ This is the code documentation for the examples created without using the hardwa
 Examples are created in Python and Go, and mostly also contain a Node-RED example of the same functionalities as reference.
 
 # 1. Digital Inputs Outputs
-[Python Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/examples/digital-input-output/direct/go-direct-py/direct.py)
+[Python Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/interface-snippets/digital-input-output/direct/go-direct-py/direct.py)
 
-[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/digital-input-output/direct/go-direct-command)
+[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/digital-input-output/direct/go-direct-command)
 
 This part of the documentation touches on direct access to DIO values in Python and Go. The examples shown below indefinitely switch the light from the DIO LED on and off using the following Linux terminal commands, where The `X` part is the **GPIO** pin corresponding to a digital input and/or output. 
 
@@ -96,7 +96,7 @@ out, err := exec.Command("sh", "-c", cmd).Output()
 This code executes a shell command using the `os/exec` Go package. The `cmd` parameter is the parameter for changing the LED state.
 
 # 2. Analog Inputs
-[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/analog-input/direct/go/worksp)
+[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/analog-input/direct/go/worksp)
 
 This part of the documentation describes directly accessing current AIN values in raw and scaled format in both voltage and current mode. 
 
@@ -207,7 +207,7 @@ The current is calculated similarly, but an additional operation is performed. T
 **_NOTE:_** _Make sure to change the value of the `mode` and `account` variables to set whether the measurement mode is voltage or current, and whether to take the voltage divisor into account depending on the device you are connecting to the TDC-E analog input to get the correct values._
 
 # 3. CAN
-[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/can/raw-can/direct/go-direct-command)
+[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/can/raw-can/direct/go-direct-command)
 
 The Go application example that has been chosen to represent direct access to CAN values is using the RAW CAN protocol as the logic is simpler and doesn't vary much, no matter the device.
 
@@ -234,7 +234,7 @@ The command line can also be changed to specify which CAN is used. If using `can
 
 # 4. GPS
 
-[Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/gps/raw_data)
+[Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/gps/raw_data)
 
 This GPS application uses both websockets and direct access to work with GPS data. In this section, the entire application will be shown and described to show a good example of what a GPS application in Node-RED can do, but in the [examples](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples) folder, there are two files which you can go through. The first one, called `flows (40).json` is the application in its entirety, while the second one, `gps-raw-focus.json`, is used to show the focus on the raw GPS fetching, as this is the part that implements direct TDC data access.
 
@@ -285,7 +285,7 @@ Lastly, the JSON object is reformatted to fit the worldmap's criteria, a name is
 It is important to note that the main program should not be run simultaneously with the raw data message view program, since the latter takes priority.
 
 # 5. RS-232
-[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/rs232/direct)
+[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/rs232/direct)
 
 In this section, accessing data directly from the TDC-E will be described. For the implementation of this simple application, the _Go_ programming language was chosen.
 
@@ -347,7 +347,7 @@ Find the specified **commands for working with the RS 232 data** directly from t
 * `echo "some-string" > /dev/ttymxc5` - sending data
 
 # 6. RS-4xx
-[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/rs4xx)
+[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/rs4xx)
 
 In this section, directly accessing values from the TDC-E regarding RS 4xx data will be provided. The application was made and tested with the **Leaf Wetness Sensor**, which operates with a **Baudrate** of **9600**, using the communication protocol **MODBUS**, and with **RS 485**, which are parameters that are needed to read data from the sensor when using RS-4xx**.** The implementation is made in the _Go_ programming language.
 
@@ -409,7 +409,7 @@ if len(results) >= 2 {
 ```
 
 # 7. 1-Wire
-[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/1wire/direct)
+[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/1wire/direct)
 
 For direct access to values received from the 1-Wire sensor, a _Go_ program was created. This program specifies the _Linux_ command that is to be used in your TDC-E device for fetching the current value of the sensor, then fetches this value infinitely in a for loop, waiting in a five-second interval. In this example, a **DS1820 Digital Thermometer** pin was used to read temperature.
 
@@ -432,7 +432,7 @@ out, err := exec.Command("sh", "-c", cmd).Output()
 If the method runs successfully, it returns the output of the command, and in case of an error, it returns an error message. The value is then split and parsed to show the real temperature value in °C. The temperature is located at the end of the output string, is parsed to float and then divided by 1000 to show the correct temperature.
 
 # 8. Accelerometer-Magnetometer
-[Python Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/accelerometer-magnetometer)
+[Python Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/accelerometer-magnetometer)
 
 For the implementation of the `main.py` file, which is used as the central part of the application, the `DirectTdc.py` custom class is used. This class imports the modules `subprocess` and `os` and is used to run Linux terminal commands via _Python_. The `Echo()` function, for example, is used for issuing the `echo` commands described above to enable the accelerometer and magnetometer.
 
@@ -542,7 +542,7 @@ To calculate the **yaw** value from the magnetometer's data, the `math.atan2()` 
 After printing, the program sleeps for five seconds, then repeats the process indefinitely.
 
 # 9. Bluetooth
-[Python Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/1wire/websockets/go)
+[Python Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/1wire/websockets/go)
 
 The example provided shows how to read Bluetooth advertisement data and is implemented in Python. But before that, the environment to work with Bluetooth needs to be set up.
 
