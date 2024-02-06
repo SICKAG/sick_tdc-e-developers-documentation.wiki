@@ -126,7 +126,7 @@ To set up a Python application environment so that the created Go program can be
 
 To create an image from your developed application, we first need to create a Dockerfile. The Dockerfile will be used as an image that the TDC-E will be able to read, run and process once a container for it is developed. For now, let us focus on the image development. Create a file simply named Dockerfile, without an extension. Make sure **the Dockerfile is in the same folder as the application you want to turn into an image**, so that no problems arise during the process of creating the image.
 
-For this example, the DIO code found [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/examples/digital-input-output/http/python) will be used.
+For this example, the DIO code found [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/tutorials/python-dio-example) will be used.
 
 Paste the following code into the file:
 
@@ -142,6 +142,7 @@ RUN apt-get update && \
     python3-pip \
     iproute2 \
     python3-dev \
+    default-libmysqlclient-dev \
     libssl-dev \
     pkg-config \
     build-essential
@@ -155,6 +156,7 @@ WORKDIR /app
 # Copy the necessary Python files
 COPY readDIO.py ./
 COPY toggleState.py ./
+COPY direct.py ./
 
 # Set the entry point command
 CMD ["python3", "readDIO.py"]
@@ -163,7 +165,7 @@ CMD ["python3", "readDIO.py"]
 _**NOTE:** If your organization uses certificates to access services like `pip`, provide that information inside the Dockerfile. An example is listed below._
 
 ```
-# internal SICK certificate set
+# internal certificate set
 COPY *.crt /etc/ssl/certs/
 RUN update-ca-certificates
 ```
@@ -184,6 +186,7 @@ RUN apt-get update && \
     python3-pip \
     iproute2 \
     python3-dev \
+    default-libmysqlclient-dev \
     libssl-dev \
     pkg-config \
     build-essential
@@ -197,6 +200,7 @@ WORKDIR /app
 # Copy the necessary Python files
 COPY readDIO.py ./
 COPY toggleState.py ./
+COPY direct.py ./
 
 # Set the entry point command
 CMD ["python3", "readDIO.py"]
@@ -216,31 +220,25 @@ To set up a working environment to run C# programs in, a Dockerfile and a .yml f
 
 To create an image from your developed application, we first need to create a Dockerfile. The Dockerfile will be used as an image that the TDC-E will be able to read, run and process once a container for it is developed. For now, let us focus on the image development. Create a file simply named Dockerfile, without an extension. Make sure **the Dockerfile is in the same folder as the application you want to turn into an image**, so that no problems arise during the process of creating the image.
 
-For this example, the DIO code found [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/tutorials/c-sharp-dio-led) will be used.
+For this example, the DIO code found [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/tutorials/c-sharp-ain-val) will be used.
 
 Paste the following code into the Dockerfile:
 
 ```
-FROM mcr.microsoft.com/dotnet/aspnet:7.0.9-alpine3.17-arm32v7 AS base
-WORKDIR /app
-
 FROM mcr.microsoft.com/dotnet/sdk:7.0 AS build
 WORKDIR /app
 
-#copy everything
+# Copy everything
 COPY . ./
-RUN dotnet restore --use-current-runtime
 
-RUN dotnet publish "webDioLed.csproj" -c Release -o /app
-ENV ASPNETCORE_URLS=http://+:5239
+# Publish the application
+RUN dotnet publish "ReadAIN.csproj" -c Release -o /app
 
-#runtime image
-FROM base
+# Set the working directory for the final image
 WORKDIR /app
-COPY --from=build /app .
 
-EXPOSE 5239
-ENTRYPOINT ["dotnet", "webDioLed.dll"]
+# Set the entry point
+ENTRYPOINT ["dotnet", "ReadAIN.dll"]
 ```
 
 After the Dockerfile is created, the image needs to be built, pushed and pulled to the TDC-E, and a container needs to be created for the image. For help with the process, refer to [Getting Started - Build and Compose](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose). 
@@ -251,33 +249,23 @@ After the Dockerfile is created, the image needs to be built, pushed and pulled 
 The Dockerfile for the application looks the following:
 
 ```
-FROM mcr.microsoft.com/dotnet/aspnet:7.0.9-alpine3.17-arm32v7 AS base
-WORKDIR /app
-
 FROM mcr.microsoft.com/dotnet/sdk:7.0 AS build
 WORKDIR /app
 
-#copy everything
+# Copy everything
 COPY . ./
-RUN dotnet restore --use-current-runtime
 
-RUN dotnet publish "webDioLed.csproj" -c Release -o /app
-ENV ASPNETCORE_URLS=http://+:5239
+# Publish the application
+RUN dotnet publish "ReadAIN.csproj" -c Release -o /app
 
-#runtime image
-FROM base
+# Set the working directory for the final image
 WORKDIR /app
-COPY --from=build /app .
 
-EXPOSE 5239
-ENTRYPOINT ["dotnet", "webDioLed.dll"]
+# Set the entry point
+ENTRYPOINT ["dotnet", "ReadAIN.dll"]
 ```
 
-The file takes \``mcr.microsoft.com/dotnet/aspnet:7.0.9-alpine3.17-arm32v7`as base for the image and sets the work directory to /app. It then takes `mcr.microsoft.com/dotnet/sdk:7.0` and uses it as build, copies everything into the working directory and the command `RUN dotnet restore --use-current-runtime` is used. In short, this line tells *dotnet* to restore all needed packages for the application build.
-
-The *Dockerfile* then instructs to publish the *webDioLed* project and adds the port 5239 to the environment. To further create the runtime image, the base from before is used, the work directory is set to be the /app directory, and the `COPY --from=build /app .` specifies that the source of files is from another build stage in multi-stage Dockerfiles. In this case, this is the stage build. The /app files are copied into the current directory.
-
-The **port 5239** is then exposed so the application can be accessed at http://192.168.0.100:5239/api/Dios, and the entry point is the **webDioLed.dll** file created after publishing the C# .NET file.
+The file takes \``mcr.microsoft.com/dotnet/sdk:7.0 AS build`as base for the image and sets the work directory to /app. It then copies all files to that folder, before publishing the application with the `dotnet publish` command. The working directory is once again set as /app, and `dotnet` is used to run the application titled `ReadAIN.dll`.
 
 # 4. Setting up Go Application Environment
 
