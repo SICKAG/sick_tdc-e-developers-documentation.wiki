@@ -1,8 +1,8 @@
 This section describes how to start the tutorial applications step by step. The following tutorials are made:
 
-* [Python Application Tutorial](#1-1-python-application-tutorial)
-* [C# Application Tutorial](#1-2-c-application-tutorial)
-* [Go Application Tutorial](#1-3-go-application-tutorial)
+* [Python Application Tutorial](#11-python-application-tutorial)
+* [C# Application Tutorial](#12-c-application-tutorial)
+* [Go Application Tutorial](#13-go-application-tutorial)
 
 For ease of use of the following tutorial examples, `.bat` and `.sh` files have been created so that they automatically use predefined `docker` commands to build and save an image. Their usage is also described in detail in the end section.
 
