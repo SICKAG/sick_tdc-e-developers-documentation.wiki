@@ -188,6 +188,78 @@ The container should now start running automatically if all is correct, and the 
 
 ## 1.2. C# Application Tutorial
 
+[Link to Application Files](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/tutorials/c-sharp-ain-val)
+
+The AINValRead application is a simple C# application that reads AIN values from a websocket the program listens to. It prints the name of the AIN used, its previous value and new value.
+
+### 1.2.1. Environment Setup
+The application requires AIN setup to run. For help with the setup of the analog values, refer to TDC‐E Interface Configuration's [Analog Input](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Interface-Configuration#2-analog-input) section.
+
+### 1.2.2. Application Implementation
+
+This simple application creates a task that listens to the TDC-E's websocket to fetch all necessary values, deserializing the received `json` object to a struct of the following structure:
+
+```c#
+public class AnalogValueChange
+{
+    public string AinName { get; set; }
+    public double PreviousValue { get; set; }
+    public double NewValue { get; set; }
+}
+```
+
+The service uses a `ClientWebSocket` client that it uses to connect to the needed websocket, creates a `receiveBuffer` for bytes the websocket provides, and indefinitely asynchronously receives a result which reads the message from it, then deserializes the message to the `AnalogValueChange` before printing the state.
+
+```c#
+ while (true)
+            {
+                var result = client.ReceiveAsync(receiveBuffer, CancellationToken.None).Result;
+                var message = Encoding.UTF8.GetString(receiveBuffer.Array, 0, result.Count);
+                var avChange = JsonSerializer.Deserialize<AnalogValueChange>(message);
+
+                Console.WriteLine($"Received AnalogValueChange: AinName={avChange.AinName}, PreviousValue={avChange.PreviousValue}, NewValue={avChange.NewValue}");
+            }
+```
+
+### 1.2.3. Running the Application
+
+***
+
+**_Step 1. Building, Pushing, Saving_**
+
+***
+
+The files for this tutorial contain two ways to build, push or save the application developed for the TDC-E. These files have the extensions `.bat` and `.sh` respectively. Below is a list of the files available for building, pushing and saving the application:
+
+* `build-registry.bat` - builds the image and pushes it to a registry, for Windows OS
+* `build-registry.sh` - builds the image and pushes it to a registry, for Linux OS
+* `build-tar.bat` - builds the image and saves it as `.tar` file, for Windows OS
+* `build-tar.sh` - builds the image and saves it as `.tar` file, for Linux OS
+
+_**NOTE: **The registry files need to be modified with text or code editing software, as the registry name should be modified to match the name of the available registry. See details [below]()._
+
+_**NOTE:** On Linux, changing file permissions may be needed if by starting the file a `permission denied` message is printed. To change file permission, use `chmod [options] permissions file-name`. E.g. `chmod 777 build-tar.sh`._
+
+**1.2.3.1. Creating Image with a Registry**
+
+If there is an available registry that will store the images, click on the `build-registry.bat` if you're running Windows OS, or `build-registry.sh` if you're running Linux OS. The image will be built automatically and sent to your registry with the annotated name. Now, the image is in your registry, and can be pulled from any other device with access to it. Now it needs to be downloaded to the device that is going to run it, namely your TDC-E device.
+
+Then log onto your TDC-E device. See [this short section](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#141-pulling-image-from-terminal) for pulling the image to your device. Now proceed to Step 2.
+
+**1.2.3.2. Creating Image with a `.tar` File**
+
+To create an image without a registry, click on the `build-tar.bat` file if using the operating system Windows, or `build-tar.sh` if using the operating system Linux. This should automatically build the image and save it to an archive called `cain.tar`. This archive can then be uploaded to the TDC-E by using [Portainer](http://192.168.0.100:9000/#/home). For help with the uploading process, refer to [this section](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#212-creating-and-starting-container-via-portainer). Now proceed to Step 2.
+
+***
+
+**_Step 2. Creating a Container_**
+
+***
+
+Containers are needed to provide a runtime environment for the images you've created. The images are now safely stored on your TDC-E device and will need to be bound to a container next. Find the `docker-compose.yml` file in the linked application files which is used to create a suitable environment for your application. Use this file and follow the steps described [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#2-creating-a-container). Choose one of the two described ways to create a container.
+
+The container should now start running automatically if all is correct, and the application should be running on your device.
+
 ## 1.3. Go Application Tutorial 
 
 [Link to Application Files](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/tutorials/go-direct-command)
