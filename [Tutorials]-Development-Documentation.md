@@ -162,7 +162,7 @@ The files for this tutorial contain two ways to build, push or save the applicat
 * `build-tar.bat` - builds the image and saves it as `.tar` file, for Windows OS
 * `build-tar.sh` - builds the image and saves it as `.tar` file, for Linux OS
 
-_**NOTE:** The registry files need to be modified with text or code editing software, as the registry name should be modified to match the name of the available registry. See details [below]()._
+_**NOTE:** The registry files need to be modified with text or code editing software, as the registry name should be modified to match the name of the available registry. See details [below](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/%5BTutorials%5D-Development-Documentation#22-building-and-saving-tar-files-with-sh-and-bat)._
 
 _**NOTE:** On Linux, changing file permissions may be needed if by starting the file a `permission denied` message is printed. To change file permission, use `chmod [options] permissions file-name`. E.g. `chmod 777 build-tar.sh`._
 
@@ -236,7 +236,7 @@ The files for this tutorial contain two ways to build, push or save the applicat
 * `build-tar.bat` - builds the image and saves it as `.tar` file, for Windows OS
 * `build-tar.sh` - builds the image and saves it as `.tar` file, for Linux OS
 
-_**NOTE:** The registry files need to be modified with text or code editing software, as the registry name should be modified to match the name of the available registry. See details [below]()._
+_**NOTE:** The registry files need to be modified with text or code editing software, as the registry name should be modified to match the name of the available registry. See details [below](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/%5BTutorials%5D-Development-Documentation#22-building-and-saving-tar-files-with-sh-and-bat)._
 
 _**NOTE:** On Linux, changing file permissions may be needed if by starting the file a `permission denied` message is printed. To change file permission, use `chmod [options] permissions file-name`. E.g. `chmod 777 build-tar.sh`._
 
@@ -311,7 +311,7 @@ The files for this tutorial contain two ways to build, push or save the applicat
 * `build-tar.bat` - builds the image and saves it as `.tar` file, for Windows OS
 * `build-tar.sh` - builds the image and saves it as `.tar` file, for Linux OS
 
-_**NOTE:** The registry files need to be modified with text or code editing software, as the registry name should be modified to match the name of the available registry. See details [below]()._
+_**NOTE:** The registry files need to be modified with text or code editing software, as the registry name should be modified to match the name of the available registry. See details [below](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/%5BTutorials%5D-Development-Documentation#22-building-and-saving-tar-files-with-sh-and-bat)._
 
 _**NOTE:** On Linux, changing file permissions may be needed if by starting the file a `permission denied` message is printed. To change file permission, use `chmod [options] permissions file-name`. E.g. `chmod 777 build-tar.sh`._
 
