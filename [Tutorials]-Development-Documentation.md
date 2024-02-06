@@ -17,6 +17,175 @@ In this section, application tutorials are discussed. Environment setup, applica
 
 ## 1.1. Python Application Tutorial
 
+[Link to Application Files](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/tutorials/python-dio-example)
+
+The LED DIO application is an application that can read and writes sensor status via TDC-E which runs on ARM 32 v7. To do so, it uses a REST API in one example, while it uses direct access in another example. The program randomly chooses whether to set the specified LED output on or off in an infinite loop.
+
+### 1.1.1. Environment Setup
+
+Since the application works with a LED and the DIO interface, a requirement for the application to work is to set up the DIO interface. For help with the setup, refer to TDC‐E Interface Configuration's [Digital Input Output](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Interface-Configuration#1-digital-input-output) section.
+
+### 1.1.2. Application Implementation
+
+In this section, code written in the _Python_ programming language for working with digital inputs/outputs is provided. Fetching and setting data via APIs and with _Linux_ commands is discussed.
+
+Three simple separate _Python_ programs are created. The first program is used for continuously fetching the DIO value via an API, checking whether the sensor has detected something and setting the LED on as a response. The second program is used to set the DIO state to 1 or 0, or to set the LED on or off. Finally, a program for directly setting the DIO state is provided.
+
+**1.1.2.1. Fetching DIO State from API**
+
+To fetch the state of a DIO in Python, the following libraries are used:
+
+-   `requests`
+    
+-   `json`
+    
+-   `time`
+    
+
+The `requests` library is needed to access the API data as requests to the server are sent through it. The `json` library is needed for working with `JSON` data from the response object, while the `time` module is used to make the program wait.
+
+This example fetches the state of **DIO_B**. Before fetching the state of a pin, the user first needs to be authenticated with a _Bearer token authentication_. The token is generated as follows:
+
+```python
+# gets authentication token for http requests  
+def getToken():
+    tokenUrl = "http://192.168.0.100:59801/user/Service/token"
+    password = "XXX"
+    myobj = {'password':password}
+    headers = CaseInsensitiveDict()
+    # setting header
+    headers["Content-Type"] ="application/x-www-form-urlencoded"
+    resp = requests.post(tokenUrl, data = myobj, headers=headers)
+    token = json.loads(resp.text)
+    return token["token"]
+```
+
+The token is fetched from the `http://192.168.0.100:59801/user/Service/token` URL and a default password is provided and added to the request's header with the `Content-Type` set to `application/x-www-form-urlencoded`. The response uses the `POST` method to send the request, then returns a response.
+
+The program fetches the DIO state of pin B every five seconds indefinitely. It does so by calling the `fetchCurrState` method, which calls `getDio` in its body. This is how the code is implemented:
+
+
+```python
+# fetches DIO state
+def fetchCurrState(token):
+    resp = getDio(token, "http://192.168.0.100:59801/tdce/dio/GetState/DIO_B")
+    return resp['Value']
+
+# gets dio_b object from url 
+def getDio(token, url):
+    api_response = requests.get(url, auth=BearerAuth(token))
+    data = api_response.text
+    resp = json.loads(data)
+    return resp
+```
+
+To get the DIO_B state, the URL `http://192.168.0.100:59801/tdce/dio/GetState/DIO_B` is accessed by sending a `GET` request to the address, providing an authentication token. The data is read from the API response, then the value is extracted from it, printing the value to the terminal.
+
+**1.1.2.2. Set DIO State with API**
+
+
+This application was made to demonstrate setting a DIO state to 0 or 1, depending on the user input. The main program looks like this:
+
+```python
+if __name__ == "__main__":
+    payload = str(sys.argv[1])
+
+    if(payload=="1"):
+        js = '[{ "DioName": "DIO_A", "Value": 1, "Direction": "Output" }]'
+    elif(payload=="0"):
+        js = '[{ "DioName": "DIO_A", "Value": 0, "Direction": "Output" }]'
+    else:
+        print("Wrong value for DIO state.")
+    token = getToken()
+    setDios(token, js)
+```
+
+It is started by providing an argument to the Python script, which is then read into the `payload` variable. If the user input is equal to `1`, it sets the value of the **DIO** to `1`, and if it is `0`, it sets the value to `0`. It fetches the authentication token in the same way as it was fetched in the example above, then sets the state to the user input using the following code:
+
+```python
+def setDios(token, js):
+    #set LED state
+    url = "http://192.168.0.100:59801/tdce/dio/SetStates"
+    headers = CaseInsensitiveDict()
+    headers["Content-Type"] = "application/json"
+    requests.post(url, data=js, auth=BearerAuth(token), headers=headers)
+```
+
+It sends the created `json` string to the specified `url`, adds a `application/json` header, then posts the data using `requests.post`.
+
+**2.3. Direct Access to Values**
+
+The following application is created to read and set the value state of the **GPIO** and is used to execute a _Linux_ TDC-E command directly on the device. It is a program that runs indefinitely and selects one of the commands specified in the `commands` array.
+
+```python
+commands = ["echo 1 > /sys/class/gpio/gpio496/value", "echo 0 > /sys/class/gpio/gpio496/value"]
+
+while True:
+    # executes a random command from the list
+    execute(random.choice(commands))
+    time.sleep(5)
+```
+
+It turns the DIO `ON` or `OFF` each 5 seconds. Every time the command is executed, the _Linux_ file is changed. The command is executed using the following logic:
+
+```python
+def execute(cmd):
+    try:
+        output = subprocess.check_output(["sh", "-c", cmd], stderr=subprocess.STDOUT, universal_newlines=True)
+        print(output)
+    except subprocess.CalledProcessError as e:
+        print(e.output)
+```
+
+The `execute()` function takes a command specified in the script and uses the `subprocess` module to check the output of the command that is executed, then prints the output to the console. In case of an error, it prints the error.
+
+**_NOTE:_** _The file structure of the TDC-E specifies specific paths for individual_ **_gpios_**_. Consult the manual linked above for working with your desired DIO._
+
+Other commands can be given to the `execute()` function. For example, reading the **gpio** value of pin **A** would require the following command:
+
+```python
+cat /sys/class/gpio/gpio496/value
+```
+
+### 1.1.3. Running the Application
+
+***
+
+**_Step 1. Building, Pushing, Saving_**
+
+***
+
+The files for this tutorial contain two ways to build, push or save the application developed for the TDC-E. These files have the extensions `.bat` and `.sh` respectively. Below is a list of the files available for building, pushing and saving the application:
+
+* `build-registry.bat` - builds the image and pushes it to a registry, for Windows OS
+* `build-registry.sh` - builds the image and pushes it to a registry, for Linux OS
+* `build-tar.bat` - builds the image and saves it as `.tar` file, for Windows OS
+* `build-tar.sh` - builds the image and saves it as `.tar` file, for Linux OS
+
+_**NOTE: **The registry files need to be modified with text or code editing software, as the registry name should be modified to match the name of the available registry. See details [below]()._
+
+_**NOTE:** On Linux, changing file permissions may be needed if by starting the file a `permission denied` message is printed. To change file permission, use `chmod [options] permissions file-name`. E.g. `chmod 777 build-tar.sh`._
+
+**1.3.3.1. Creating Image with a Registry**
+
+If there is an available registry that will store the images, click on the `build-registry.bat` if you're running Windows OS, or `build-registry.sh` if you're running Linux OS. The image will be built automatically and sent to your registry with the annotated name. Now, the image is in your registry, and can be pulled from any other device with access to it. Now it needs to be downloaded to the device that is going to run it, namely your TDC-E device.
+
+Then log onto your TDC-E device. See [this short section](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#141-pulling-image-from-terminal) for pulling the image to your device. Now proceed to Step 2.
+
+**1.3.3.2. Creating Image with a `.tar` File**
+
+To create an image without a registry, click on the `build-tar.bat` file if using the operating system Windows, or `build-tar.sh` if using the operating system Linux. This should automatically build the image and save it to an archive called `dioled.tar`. This archive can then be uploaded to the TDC-E by using [Portainer](http://192.168.0.100:9000/#/home). For help with the uploading process, refer to [this section](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#212-creating-and-starting-container-via-portainer). Now proceed to Step 2.
+
+***
+
+**_Step 2. Creating a Container_**
+
+***
+
+Containers are needed to provide a runtime environment for the images you've created. The images are now safely stored on your TDC-E device and will need to be bound to a container next. Find the `docker-compose.yml` file in the linked application files which is used to create a suitable environment for your application. Use this file and follow the steps described [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#2-creating-a-container). Choose one of the two described ways to create a container.
+
+The container should now start running automatically if all is correct, and the application should be running on your device.
+
 ## 1.2. C# Application Tutorial
 
 ## 1.3. Go Application Tutorial 
