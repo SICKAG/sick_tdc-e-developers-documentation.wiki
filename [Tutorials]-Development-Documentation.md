@@ -70,6 +70,8 @@ The files for this tutorial contain two ways to build, push or save the applicat
 
 _**NOTE: **The registry files need to be modified with text or code editing software, as the registry name should be modified to match the name of the available registry. See details [below]()._
 
+_**NOTE:** On Linux, changing file permissions may be needed if by starting the file a `permission denied` message is printed. To change file permission, use `chmod [options] permissions file-name`. E.g. `chmod 777 build-tar.sh`._
+
 **1.3.3.1. Creating Image with a Registry**
 
 If there is an available registry that will store the images, click on the `build-registry.bat` if you're running Windows OS, or `build-registry.sh` if you're running Linux OS. The image will be built automatically and sent to your registry with the annotated name. Now, the image is in your registry, and can be pulled from any other device with access to it. Now it needs to be downloaded to the device that is going to run it, namely your TDC-E device.
@@ -109,7 +111,7 @@ docker push registry-name:1.0.0
 sleep 30
 ```
 
-First, the file specifies that the file is a bash script. It does so with the `#!/bin/bash` annotation. The docker image is built with the first statement. No cache is specified so that cached layers that were already built are ignored. This means that the build process will always be reset, which is useful for building when significant changed often occur in the Dockerfile (e.g. debugging or adding services). Keep in mind that the Dockerfile is run from top to bottom, issuing the commands in order, so top commands get executed first. 
+First, the file specifies that the file is a bash script. It does so with the `#!/bin/bash` annotation. The docker image is built with the next statement. No cache is specified so that cached layers that were already built are ignored. This means that the build process will always be reset, which is useful for building when significant changed often occur in the Dockerfile (e.g. debugging or adding services). Keep in mind that the Dockerfile is run from top to bottom, issuing the commands in order, so top commands get executed first. 
 
 You can remove this `--no-cache` flag, which will speed up the process of building the image on the next iteration of the run, as Docker cashes successful actions.
 
@@ -117,7 +119,7 @@ The build is tagged with the `-t` flag. since a registry is used, **replace the 
 
 In the end, `sleep 30` is used so that results are displayed for 30 seconds before exiting the program.
 
-The `.bat` file works in the same way. The only difference is that 
+The `.bat` file works in the same way. The only difference is no specification of the file usage on top, and `sleep 30` is replaced by `timeout /t 30`, which serves the same function.
 
 ```
 docker build --no-cache -t registry-name:1.0.0 .
@@ -126,11 +128,29 @@ docker push registry-name:1.0.0
 timeout /t 30
 ```
 
-This file does the following: first, it builds the 
+## 2.2. Building and Saving Registry Files with `.sh` and `.bat`
 
+The `.tar` file building files are called `build-tar.sh` for the Linux operating system and `build-tar.bat` for the Windows operating system respectively. Both files have the serve the same function and are very similar. The structure of the `build-tar.sh` file is the following:
 
+```
+#!/bin/bash
 
-## 2.2. Building and Saving Registry Files with `.bat` and `.sh`
+docker build --no-cache -t myapp:1.0.0 .
+docker save -o directdioled.tar myapp:1.0.0
+sleep 30
 
+```
 
+The first line annotates that the written script is a bash shell script. The docker image is built with the next statement. No cache is specified so that cached layers that were already built are ignored. This means that the build process will always be reset, which is useful for building when significant changed often occur in the Dockerfile (e.g. debugging or adding services). Keep in mind that the Dockerfile is run from top to bottom, issuing the commands in order, so top commands get executed first. 
 
+You can remove this `--no-cache` flag, which will speed up the process of building the image on the next iteration of the run, as Docker saves successful actions.
+
+Then the command `docker save` is used. This command specifies that the `myapp:1.0.0` is being saved to the output `directdioled.tar`, which will contain all necessary items for running the image once transferred to [Portainer](http://192.168.0.100:9000/). Then the program sleeps for 30 seconds, allowing any messages to show upon completing the script.
+
+The Windows `.bat` file functions in the same way. The only difference is no specification of the script at the start of the file, and instead of the `sleep` command, `timeout /t 30` is used, which also stops the application for 30 seconds before exiting.
+
+```
+docker build --no-cache -t myapp:1.0.0 .
+docker save -o directdioled.tar myapp:1.0.0
+timeout /t 30
+```
