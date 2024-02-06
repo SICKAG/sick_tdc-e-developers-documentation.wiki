@@ -265,7 +265,7 @@ WORKDIR /app
 ENTRYPOINT ["dotnet", "ReadAIN.dll"]
 ```
 
-The file takes \``mcr.microsoft.com/dotnet/sdk:7.0 AS build`as base for the image and sets the work directory to /app. It then copies all files to that folder, before publishing the application with the `dotnet publish` command. The working directory is once again set as /app, and `dotnet` is used to run the application titled `ReadAIN.dll`.
+The file takes \``mcr.microsoft.com/dotnet/sdk:7.0 AS build`as build for the image and sets the work directory to /app. It then copies all files to that folder, before publishing the application with the `dotnet publish` command. The working directory is once again set as /app, and `dotnet` is used to run the application titled `ReadAIN.dll`.
 
 # 4. Setting up Go Application Environment
 
