@@ -138,7 +138,7 @@ The `.tar` file building files are called `build-tar.sh` for the Linux operating
 #!/bin/bash
 
 docker build --no-cache -t myapp:1.0.0 .
-docker save -o directdioled.tar myapp:1.0.0
+docker save -o myapp.tar myapp:1.0.0
 sleep 30
 
 ```
@@ -147,12 +147,12 @@ The first line annotates that the written script is a bash shell script. The doc
 
 You can remove this `--no-cache` flag, which will speed up the process of building the image on the next iteration of the run, as Docker saves successful actions.
 
-Then the command `docker save` is used. This command specifies that the `myapp:1.0.0` is being saved to the output `directdioled.tar`, which will contain all necessary items for running the image once transferred to [Portainer](http://192.168.0.100:9000/). Then the program sleeps for 30 seconds, allowing any messages to show upon completing the script.
+Then the command `docker save` is used. This command specifies that the `myapp:1.0.0` is being saved to the output `myapp.tar`, which will contain all necessary items for running the image once transferred to [Portainer](http://192.168.0.100:9000/). Then the program sleeps for 30 seconds, allowing any messages to show upon completing the script.
 
 The Windows `.bat` file functions in the same way. The only difference is no specification of the script at the start of the file, and instead of the `sleep` command, `timeout /t 30` is used, which also stops the application for 30 seconds before exiting.
 
 ```
 docker build --no-cache -t myapp:1.0.0 .
-docker save -o directdioled.tar myapp:1.0.0
+docker save -o myapp.tar myapp:1.0.0
 timeout /t 30
 ```
