@@ -166,13 +166,13 @@ _**NOTE: **The registry files need to be modified with text or code editing soft
 
 _**NOTE:** On Linux, changing file permissions may be needed if by starting the file a `permission denied` message is printed. To change file permission, use `chmod [options] permissions file-name`. E.g. `chmod 777 build-tar.sh`._
 
-**1.3.3.1. Creating Image with a Registry**
+**1.1.3.1. Creating Image with a Registry**
 
 If there is an available registry that will store the images, click on the `build-registry.bat` if you're running Windows OS, or `build-registry.sh` if you're running Linux OS. The image will be built automatically and sent to your registry with the annotated name. Now, the image is in your registry, and can be pulled from any other device with access to it. Now it needs to be downloaded to the device that is going to run it, namely your TDC-E device.
 
 Then log onto your TDC-E device. See [this short section](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#141-pulling-image-from-terminal) for pulling the image to your device. Now proceed to Step 2.
 
-**1.3.3.2. Creating Image with a `.tar` File**
+**1.1.3.2. Creating Image with a `.tar` File**
 
 To create an image without a registry, click on the `build-tar.bat` file if using the operating system Windows, or `build-tar.sh` if using the operating system Linux. This should automatically build the image and save it to an archive called `dioled.tar`. This archive can then be uploaded to the TDC-E by using [Portainer](http://192.168.0.100:9000/#/home). For help with the uploading process, refer to [this section](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#212-creating-and-starting-container-via-portainer). Now proceed to Step 2.
 
