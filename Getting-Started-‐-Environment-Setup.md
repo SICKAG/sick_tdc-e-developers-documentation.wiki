@@ -126,7 +126,7 @@ To set up a Python application environment so that the created Go program can be
 
 To create an image from your developed application, we first need to create a Dockerfile. The Dockerfile will be used as an image that the TDC-E will be able to read, run and process once a container for it is developed. For now, let us focus on the image development. Create a file simply named Dockerfile, without an extension. Make sure **the Dockerfile is in the same folder as the application you want to turn into an image**, so that no problems arise during the process of creating the image.
 
-For this example, the DIO code found [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/tutorials/python-dio-example) will be used.
+For this example, the AIN code found [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/tutorials/python-dio-example) will be used.
 
 Paste the following code into the file:
 
