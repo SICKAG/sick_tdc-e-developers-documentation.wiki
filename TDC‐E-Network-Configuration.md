@@ -85,7 +85,7 @@ Set the **Periodic Scan** interval in the **Client area** and **Enable** it. The
 
 The SSID, Quality of the connection, Encryption method, Connection status, Auto reconnection and Edit fields for each available wireless network is listed.
 
-To connect to a network, select it on the left, then click **Connect**. The site will now ask you for a **Security key***.* Insert the security key and select **Connect**. The connection is now established.
+To connect to a network, select it on the left, then click **Connect**. The site will now ask you for a **Security key**. Insert the security key and select **Connect**. The connection is now established.
 
 ![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/95db0fd3-c413-4855-81ea-fa3f786404f7)
 
@@ -190,7 +190,7 @@ In this section, setting up the modem interface on the TDC-E is described. To se
 
 ![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/725212e4-21bc-40e9-8ce7-e62b1a688f0b)
 
-The modem menu shows the *Status***,** *Provider* and *Details* data. For the *Provider,* you can set up an *APN (Access Point Name)* for your interface, the username, password and dial string for it. You can apply the set parameters selecting the *Apply* button. The *Details* entail the device state, whether the GSM is registered, the IMEI, CCID, IMSI, Signal Level and the Activity of the device.
+The modem menu shows the *Status*, *Provider* and *Details* data. For the *Provider,* you can set up an *APN (Access Point Name)* for your interface, the username, password and dial string for it. You can apply the set parameters selecting the *Apply* button. The *Details* entail the device state, whether the GSM is registered, the IMEI, CCID, IMSI, Signal Level and the Activity of the device.
 
 To enable using the modem, turn the **Status** on.
 
@@ -253,7 +253,7 @@ POST/networking/modem/{modem}/sms/messages
 In this section, setting up the DNS (Domain Name System) is discussed. Firstly, network configuration is discussed, and afterwards REST API queries and settings are displayed.
 
 ## 4.1. Modem Network Configuration
-To set up a DNS server, which is responsible for assigning domain names for IP addresses, go to [Device Manager](http://192.168.0.100/l4m/system)* and find the *Network* card from the drop-down menu on the left side of the screen. Here, go to the **DNS** menu. The following screen should be visible:
+To set up a DNS server, which is responsible for assigning domain names for IP addresses, go to [Device Manager](http://192.168.0.100/l4m/system) and find the *Network* card from the drop-down menu on the left side of the screen. Here, go to the **DNS** menu. The following screen should be visible:
 
 ![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/d8e9298c-ee22-4c4e-ade0-d58685521d4f)
 
