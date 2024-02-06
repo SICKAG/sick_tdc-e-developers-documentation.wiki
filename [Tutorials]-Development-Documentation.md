@@ -39,7 +39,9 @@ It is also important to note the **GPIO** of the LED, since each digital **input
 
 The command is executed with the following _Golang_ code:
 
+```go
 out, err := exec.Command("sh", "-c", cmd).Output()
+```
 
 This code executes a shell command using the `os/exec` Go package. The `cmd` parameter is the parameter for changing the LED state. The LED is set to ON using the following command:
 
