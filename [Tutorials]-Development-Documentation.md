@@ -9,6 +9,8 @@ For ease of use of the following tutorial examples, `.bat` and `.sh` files have 
 * [`.bat` files for Windows]()
 * [`.sh` files for Linux]()
 
+A **prerequisite** to be able to run the presented files is installing Docker.
+
 # 1. Application Tutorials
 
 In this section, application tutorials are discussed. Environment setup, application implementation and running of the application is described for a Python, C# and Go application. Links to application files are provided for each example given.
@@ -87,3 +89,48 @@ To create an image without a registry, click on the `build-tar.bat` file if usin
 Containers are needed to provide a runtime environment for the images you've created. The images are now safely stored on your TDC-E device and will need to be bound to a container next. Find the `docker-compose.yml` file in the linked application files which is used to create a suitable environment for your application. Use this file and follow the steps described [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#2-creating-a-container). Choose one of the two described ways to create a container.
 
 The container should now start running automatically if all is correct, and the application should be running on your device.
+
+# 2. `.sh` and `.bat` Files Breakdown
+
+In this section, code inside the provided `.sh` and `.bat` file is discussed.
+
+## 2.1. Building and Pushing Registry Files with `.sh` and `.bat`
+
+In this section, building and pushing the image to a registry for the TDC-E device is discussed. In the files, there is a `.sh` and `.bat` file for that matter with their file structure and usage being very similar.
+
+The structure of the `.sh` file, used for the Linux operating system, is the following:
+
+```
+#!/bin/bash
+
+docker build --no-cache -t registry-name:1.0.0 .
+docker push registry-name:1.0.0
+
+sleep 30
+```
+
+First, the file specifies that the file is a bash script. It does so with the `#!/bin/bash` annotation. The docker image is built with the first statement. No cache is specified so that cached layers that were already built are ignored. This means that the build process will always be reset, which is useful for building when significant changed often occur in the Dockerfile (e.g. debugging or adding services). Keep in mind that the Dockerfile is run from top to bottom, issuing the commands in order, so top commands get executed first. 
+
+You can remove this `--no-cache` flag, which will speed up the process of building the image on the next iteration of the run, as Docker cashes successful actions.
+
+The build is tagged with the `-t` flag. since a registry is used, **replace the `registry-name:1.0.0` with the name of your registry**. This will be the tag for your image. Make sure to also replace the tag in the second line, as **these names need to match**. With the second command, the image is pushed to your specified registry under the same tag name.
+
+In the end, `sleep 30` is used so that results are displayed for 30 seconds before exiting the program.
+
+The `.bat` file works in the same way. The only difference is that 
+
+```
+docker build --no-cache -t registry-name:1.0.0 .
+docker push registry-name:1.0.0
+
+timeout /t 30
+```
+
+This file does the following: first, it builds the 
+
+
+
+## 2.2. Building and Saving Registry Files with `.bat` and `.sh`
+
+
+
