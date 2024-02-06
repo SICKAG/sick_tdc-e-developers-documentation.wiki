@@ -23,7 +23,7 @@ The TDC-E's front has four connection plugs on the front. *Eth* can be configure
 | 4 | Eth1 | Sending data via LAN | assigned by DHCP |
 
 ## 1.2. LAN Network Configuration
-In this section, setting up the wireless network interface on the TDC-E is described. To set up your TDC-E to connect to a specific WLAN, go to SICK's *[Device Manager](http://192.168.0.100/l4m/system)* and find the *Network* card from the drop-down menu on the left side of the screen. Here, go to the **LAN** menu. The following screen should be visible:
+In this section, setting up the wireless network interface on the TDC-E is described. To set up your TDC-E to connect to a specific WLAN, go to SICK's *[Device Manager](http://192.168.0.100/l4m/system) and find the *Network* card from the drop-down menu on the left side of the screen. Here, go to the **LAN** menu. The following screen should be visible:
 
 ![image (1)](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/7ae68464-6e91-4f2c-aa56-b6dd024f2f8c)
 
