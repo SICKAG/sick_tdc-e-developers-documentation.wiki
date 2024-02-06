@@ -55,6 +55,8 @@ echo 0 > /sys/class/gpio/gpio496/value
 
 **_Step 1. Building, Pushing, Saving_**
 
+***
+
 The files for this tutorial contain two ways to build, push or save the application developed for the TDC-E. These files have the extensions `.bat` and `.sh` respectively. Below is a list of the files available for building, pushing and saving the application:
 
 * `build-registry.bat` - builds the image and pushes it to a registry, for Windows OS
@@ -75,6 +77,8 @@ Then log onto your TDC-E device. See [this short section](https://github.com/SIC
 To create an image without a registry, click on the `build-tar.bat` file if using the operating system Windows, or `build-tar.sh` if using the operating system Linux. This should automatically build the image and save it to an archive called `directdioled.tar`. This archive can then be uploaded to the TDC-E by using [Portainer](http://192.168.0.100:9000/#/home). For help with the uploading process, refer to [this section](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#212-creating-and-starting-container-via-portainer). Now proceed to Step 2.
 
 **_Step 2. Creating a Container_**
+
+***
 
 Containers are needed to provide a runtime environment for the images you've created. The images are now safely stored on your TDC-E device and will need to be bound to a container next. Find the `docker-compose.yml` file in the linked application files which is used to create a suitable environment for your application. Use this file and follow the steps described [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#2-creating-a-container). Choose one of the two described ways to create a container.
 
