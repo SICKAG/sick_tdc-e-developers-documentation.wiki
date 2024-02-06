@@ -6,7 +6,7 @@ This section describes how to start the tutorial applications step by step. The 
 
 For ease of use of the following tutorial examples, `.bat` and `.sh` files have been created so that they automatically use predefined `docker` commands to build and save an image. Their usage is also described in detail in the end section.
 
-* [Building and Pushing Registry Files with `.sh` and `.bat`](#23-building-and-pushing-registry-files-with-sh-and-bat)
+* [Building and Pushing Registry Files with `.sh` and `.bat`](#21-building-and-pushing-registry-files-with-sh-and-bat)
 * [Building and Saving `.tar` Files with `.sh` and `.bat`](#22-building-and-saving-tar-files-with-sh-and-bat)
 
 A **prerequisite** to be able to run the presented files is installing Docker.
