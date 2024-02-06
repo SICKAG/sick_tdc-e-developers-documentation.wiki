@@ -127,6 +127,8 @@ To do so, *function 7* sets up a `msg.payload` object with a provided password f
 
 [Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/analog-input/restapi-websocket/node-red)
 
+[C# Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/analog-input/restapi-websocket/c-sharp-ain-val)
+
 In this section, code written in the Go programming language for working with analog inputs is provided. An example in Node-RED is also provided. Fetching AIN data from a REST API, fetching from a websocket that returns new and previous values of AINs, and writing fetched data a database will be discussed.
 The program shown here is written in Go fetches data from a REST API and websocket in two separate goroutines and then writes some of the data fetched from the websocket into a analog_base database.
 
@@ -310,6 +312,31 @@ A small Node-RED application is created to listen to the specified websocket, pr
 * a `debug` node
 
 The websocket node is configured to listen on `ws://192.168.0.100:31768/ws/tdce/analog-inputs/value`. When an *AIN* value changes, it returns a JSON object in the previously specified format. The `json` node turns the response into an object, and the `debug` node catches the object and makes it readable in the *Debug* panel. The following can be seen after generating a change.
+
+## 2.4. Fetching AIN Data from Websocket (.NET C#)
+This simple application creates a task that listens to the TDC-E's websocket to fetch all necessary values, deserializing the received `json` object to a struct of the following structure:
+
+```c#
+public class AnalogValueChange
+{
+    public string AinName { get; set; }
+    public double PreviousValue { get; set; }
+    public double NewValue { get; set; }
+}
+```
+
+The service uses a `ClientWebSocket` client that it uses to connect to the needed websocket, creates a `receiveBuffer` for bytes the websocket provides, and indefinitely asynchronously receives a result which reads the message from it, then deserializes the message to the `AnalogValueChange` before printing the state.
+
+```c#
+ while (true)
+            {
+                var result = client.ReceiveAsync(receiveBuffer, CancellationToken.None).Result;
+                var message = Encoding.UTF8.GetString(receiveBuffer.Array, 0, result.Count);
+                var avChange = JsonSerializer.Deserialize<AnalogValueChange>(message);
+
+                Console.WriteLine($"Received AnalogValueChange: AinName={avChange.AinName}, PreviousValue={avChange.PreviousValue}, NewValue={avChange.NewValue}");
+            }
+```
 
 # 3. CAN
 [Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/can/raw-can/websocket/go)
