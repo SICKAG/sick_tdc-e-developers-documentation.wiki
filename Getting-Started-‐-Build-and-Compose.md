@@ -56,7 +56,7 @@ This line will pull the docker image from the specified registry onto your TDC-E
 
 ### 1.4.1. Uploading Image File to Portainer
 
-If we created a `.tar` image, we can use this image to upload it directly to the TDC-E via the [Portainer Images](http://192.168.0.100:9000/#/images/build) sidebar menu. The environment you should be looking at now is shown below:
+If we created a `.tar` image, we can use this image to upload it directly to the TDC-E via the [Portainer Images](http://192.168.0.100:9000/#/images) sidebar menu. The environment you should be looking at now is shown below:
 
 ![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/08019147-93bf-4aca-86c2-62b6b101ace7)
 
@@ -100,7 +100,7 @@ This command builds, creates, and attaches images to containers for the specifie
 
 ### 2.1.2. Creating and Starting Container via Portainer
 
-This section describes how to create and start the wanted container via file upload to [Portainer](http://192.168.0.100:9000/#/containers).
+This section describes how to create and start the wanted container via file upload to [Portainer](http://192.168.0.100:9000).
 
 To add a new stack to the Portainer, select primary and pick the **Stacks** option. Then select **Add Stack**. Here you can write your stack in the Web Editor, upload it from your computer or use a git repository to form the docker-compose file. Paste the copied code into the Web Editor.
 
