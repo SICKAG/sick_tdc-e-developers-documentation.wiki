@@ -3,6 +3,7 @@ This section describes how to start the tutorial applications step by step. The 
 * [Python Application Tutorial](#11-python-application-tutorial)
 * [C# Application Tutorial](#12-c-application-tutorial)
 * [Go Application Tutorial](#13-go-application-tutorial)
+* [Node-RED Application Tutorial](#14-node-red-application-tutorial)
 
 For ease of use of the following tutorial examples, `.bat` and `.sh` files have been created so that they automatically use predefined `docker` commands to build and save an image. Their usage is also described in detail in the end section.
 
@@ -334,6 +335,72 @@ To create an image without a registry, click on the `build-tar.bat` file if usin
 Containers are needed to provide a runtime environment for the images you've created. The images are now safely stored on your TDC-E device and will need to be bound to a container next. Find the `docker-compose.yml` file in the linked application files which is used to create a suitable environment for your application. Use this file and follow the steps described [here](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#2-creating-a-container). Choose one of the two described ways to create a container.
 
 The container should now start running automatically if all is correct, and the application should be running on your device.
+
+## 1.4. Node-RED Application Tutorial
+
+[Link to Application Files](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/tutorials/node-red-modem)
+
+The Node-RED tutorial example that is discussed here works with the TDC-E's internal modem and is a simple application that sends HTTP requests to fetch messages saved on the internal modem. The program can also send messages to a modem, providing a phone number and content to send. The TDC-E can thus store messages sent its way, and can also send SMS messages to different devices, for example to a mobile phone.
+
+### 1.4.1. Environment Setup
+
+The application requires setting up your TDC-E, as it requires a username, password, a client ID and a client secret for `oauth2` authentication. It also requires the TDC-E to have its modem set up, and a SIM card to be placed into its intended place. For help setting up the modem, refer to the [Modem section](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Network-Configuration#3-modem-config) in the Network Configuration documentation.
+
+### 1.4.2. Application Implementation
+
+In this section, code for the application is provided and explained. For the code of the application, the following nodes are used:
+
+* an `inject` node
+* an `oauth2` node (`node-red-contrib-oauth2`)
+* a `function` node
+* a `http request` node
+* a `json` node
+* a `debug` node
+
+Nodes are standalone code snippets that can be interconnected to form the programming logic of the application. Each node has a different functionality which corresponds to programming needs. Not all nodes are native and some, like `oauth2`, need to be imported.
+
+First, we will discuss fetching messages that were sent to the TDC-E's modem. To do so, the `GET SMS` group inside the flow is used. to start the message fetch, use the `inject` node labeled `timestamp`. This message will send a request for an `oauth2` token with the grant type _Password,_ providing the _Acess Token URL, username, password, Client Id_ and _Client Secret_ parameters to do so. The access token is extracted in the `get-msgs` function and an `authorization` header is set.
+
+An `http request` with the `GET` method is then sent to the specified `URL`, and the server returns an array of `json` objects that contain the messages sent to the modem. Those are then displayed in the `debug` panel on the right side of the screen.
+
+For sending an SMS to another device, the `SEND SMS` group inside the flow is used. The `inject` node and `oauth2` node are identical to the nodes described above. The `set-msg-parameters` function is important to note.
+
+```plaintext
+var token = msg.oauth2Response.access_token;
+// insert phone number here
+var phoneNumber = "+XXXXXXXXXXXX";
+
+msg.headers = {
+    "authorization": "Bearer " + token,
+    "Content-Type": "application/json",
+    "accept": "*/*"
+};
+msg.payload = {
+    "phoneNumber":phoneNumber,
+    "content":"hello world"
+};
+return msg;
+```
+
+This is the implementation of this function. For it to work. The token is extracted from the `oAuth2Response`, and a phone number of the device you want to send a message to needs to be provided here. Authorization, Content-type and Acceptance headers are set, and then a `msg.payload` is created. This payload will be sent in the **body** of our `POST` request made to the modem. It needs to contain a valid phone number and SMS content, which will be the message body. A `POST` request will then be sent to the address `http://192.168.0.100/devicemanager/api/v1/networking/modem/ppp0/sms/messages`. The device with the corresponding phone number should now receive a message with the same text as what was written in the program.
+
+### 1.4.3. Running the Application
+
+To run the application, several small steps are needed. Since the program runs on the TDC-E as it fetches data from it, Node-RED should be installed on your TDC-E device. For help with Node-RED installation, refer to [this section](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Environment-Setup#1-setting-up-node-red). Now go to [http://192.168.0.100:1880/](http://192.168.0.100:1880/). 
+
+Copy or download the `.json` code from the application files. Select the upper right menu button, then go to _Import_. Now, either upload the downloaded file from the application files or paste the `.json` code in the text box. The program is now imported, but some nodes may be missing. Since `oauth2` is not a built-in node, it needs to be installed first. A screenshot of missing nodes is shown below.
+
+![Capture2](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/29482997-c23f-48ce-b6c9-edddbcb9ff50)
+
+To solve this issue, once again click on the menu in the top right corner and select _Manage palette_, then search for `oauth2` for this specific node. 
+
+![Capture3](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/c2866645-7c17-4805-aa31-2ddd79847847)
+
+After importing the node, all nodes should be set up correctly, and the program is ready to start.
+
+![Capture4](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/84ac3bf2-a6d9-4b1c-b775-d34b2240b466)
+
+To start the application, select the _Deploy_ button next to the menu button. Your application is now running and ready to take commands. To send a message or list received ones, click on the left side of any of the `timestamp` nodes. All nodes are customizable.
 
 # 2. `.sh` and `.bat` Files Breakdown
 
