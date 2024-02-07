@@ -6,7 +6,7 @@ In this section, the connection to the TDC-E device for L4M version 2023.3. is d
 
 ## 1.1. Generating SSH Key
 
-Generating a SSH key is a crucial step upon installing L4M, as access is not possible without it. To generate this key, go to the Security tab on the left side of the screen and select the SSH subtab. 
+Generating a SSH key is a crucial step upon installing L4M, as access is not possible without it. To generate this key, go to the Security tab on the left side of the screen and select the SSH subtab on the [Device Manager](http://192.168.0.100/l4m/security/ssh). 
 
 ![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/f3a60fbd-518f-4f37-8198-ede11e930356)
 
