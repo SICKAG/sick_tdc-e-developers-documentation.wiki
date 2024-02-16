@@ -150,6 +150,8 @@ cat /sys/class/gpio/gpio496/value
 
 ### 1.1.3. Running the Application
 
+To see how a Python image is created, refer to [this link](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Environment-Setup#2-setting-up-python-application-environment).
+
 ***
 
 **_Step 1. Building, Pushing, Saving_**
@@ -223,6 +225,8 @@ The service uses a `ClientWebSocket` client that it uses to connect to the neede
 ```
 
 ### 1.2.3. Running the Application
+
+To see how a C# image is created, refer to [this link](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Environment-Setup#3-setting-up-c-application-environment).
 
 ***
 
@@ -298,6 +302,8 @@ echo 0 > /sys/class/gpio/gpio496/value
 ```
 
 ### 1.3.3. Running the Application
+
+To see how a C# image is created, refer to [this link](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Environment-Setup#4-setting-up-go-application-environment).
 
 ***
 
