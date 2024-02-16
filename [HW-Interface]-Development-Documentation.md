@@ -11,9 +11,9 @@ Examples are created in Python and Go, and mostly also contain a Node-RED exampl
 
 
 # 1. Digital Inputs Outputs
-[Python Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/digital-input-output/http/python)
+[Python Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/interface-snippets/digital-input-output/http/python)
 
-[Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/digital-input-output/http/node-red)
+[Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/interface-snippets/digital-input-output/http/node-red)
 
 Two simple separate Python programs are created. The first program is used for continuously fetching the DIO value via websocket, checking whether the sensor has detected something and setting the LED on as a response. The second program is used to set the DIO state to 1 or 0, or to set the LED on or off.
 
