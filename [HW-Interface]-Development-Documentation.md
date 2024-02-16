@@ -11,9 +11,9 @@ Examples are created in Python and Go, and mostly also contain a Node-RED exampl
 
 
 # 1. Digital Inputs Outputs
-[Python Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/interface-snippets/digital-input-output/http/python)
+[Python Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/digital-input-output/http/python)
 
-[Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/interface-snippets/digital-input-output/http/node-red)
+[Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/digital-input-output/http/node-red)
 
 Two simple separate Python programs are created. The first program is used for continuously fetching the DIO value via websocket, checking whether the sensor has detected something and setting the LED on as a response. The second program is used to set the DIO state to 1 or 0, or to set the LED on or off.
 
@@ -123,9 +123,9 @@ To do so, *function 7* sets up a `msg.payload` object with a provided password f
 ***NOTE:*** *In case of extending the application, make sure to check whether the DIO state is not empty when further working with the values after fetching the http response from the DIO API. The token will expire after some time, so it is recommended to set this check in order to get only functional objects.*
 
 # 2. Analog Inputs
-[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/analog-input/restapi-websocket/go/worksp)
+[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/analog-input/restapi-websocket/go/worksp)
 
-[Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/analog-input/restapi-websocket/node-red)
+[Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/analog-input/restapi-websocket/node-red)
 
 [C# Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/analog-input/restapi-websocket/c-sharp-ain-val)
 
@@ -339,11 +339,11 @@ The service uses a `ClientWebSocket` client that it uses to connect to the neede
 ```
 
 # 3. CAN
-[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/can/raw-can/websocket/go)
+[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/can/raw-can/websocket/go)
 
-[Node-RED Application Example RAW CAN](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/can/raw-can/websocket/node-red)
+[Node-RED Application Example RAW CAN](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/can/raw-can/websocket/node-red)
 
-[Node-RED Application Example CANopen](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/can/can-open-protocol)
+[Node-RED Application Example CANopen](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/can/can-open-protocol)
 
 In this section, working with raw CAN and CANopen will be described in two separate subsections. The provided code is written in Go and in Node-RED. Firstly, working with the raw CAN protocol will in Go and Node-RED will be described. Next, working with CANopen will be detailed. For CANopen, Node-RED was used.
 
@@ -517,9 +517,9 @@ The seventh, sixth, fifth and fourth byte contain position data. It is parsed by
 ***Note:*** *The* `websocket out` node of the sensor that isn't in use should be disabled not to cause any parsing errors.
 
 # 4. GPS
-[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/gps/http/worksp)
+[Go Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/gps/http/worksp)
 
-[Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/interface-snippets/gps/http/flows%20(39).json)
+[Node-RED Application Example](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/main/interface-snippets/gps/http/flows%20(39).json)
 
 ## 4.1. Fetching GPS Data via Websocket (Go)
 
@@ -608,11 +608,11 @@ To open the world map, go to [http://192.168.0.100:1880/worldmap](http://192.168
 Additionally, to set multiple markers onto the map instead of one, the nameset node can be changed. If the msg.payload.name is set to a string value, a single object will appear and change its position, but if it is set to e.g. timestamp by selecting another value from the drop-down menu, it will create a new marker for each object that arrives from the web socket.
 
 # 5. Modem
-[Go Details and Statistics](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/modem/data_stats)
+[Go Details and Statistics](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/modem/data_stats)
 
-[Go Sending and Receiving Messages](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/modem/messageHandling)
+[Go Sending and Receiving Messages](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/modem/messageHandling)
 
-[Node-RED Sending and Receiving Messages](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/modem/messageHandling/node-red)
+[Node-RED Sending and Receiving Messages](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/modem/messageHandling/node-red)
 
 In this section, working with the modem of the TDC-E will be described. There are two applications to go through - one is used to fetch the current details and statistics of the modem, while another is used to send and receive messages to and from the modem.
 
@@ -1037,9 +1037,9 @@ return msg;
 This is the implementation of this function. For it to work. The token is extracted from the `oAuth2Response`, and a phone number of the device you want to send a message to needs to be provided here. Authorization, Content-type and Acceptance headers are set, and then a `msg.payload` is created. This payload will be sent in the **body** of our `POST` request made to the modem. It needs to contain a valid phone number and SMS content, which will be the message body. A `POST` request will then be sent to the address `http://192.168.0.100/devicemanager/api/v1/networking/modem/ppp0/sms/messages`. The device with the corresponding phone number should now receive a message with the same text as what was written in the program.
 
 # 6. RS-232
-[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/rs232/websocket/go)
+[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/rs232/websocket/go)
 
-[Node-RED Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/interface-snippets/rs232/websocket/rs232.json)
+[Node-RED Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/main/interface-snippets/rs232/websocket/rs232.json)
 
 In this section, working with RS-232 websockets, meaning fetching data from the TDC-E and sending data to the TDC-E device, will be described. Firstly, the implementation in the Go programming language will be shown. Next, the Node-RED application will be discussed.
 
@@ -1138,9 +1138,9 @@ It is a relatively simple application that listens to `ws://192.168.0.100:31768/
 Sending data to the websocket is implemented so that the `send-data` node is clicked. This node has a text message in its `msg.payload` property. The message is then sent to the `websocket in` node.
 
 # 7. 1-Wire
-[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/getting_started/interface-snippets/1wire/websockets/go)
+[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/1wire/websockets/go)
 
-[Node-RED Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/getting_started/interface-snippets/1wire/websockets/1wire-data-info.json)
+[Node-RED Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/blob/main/interface-snippets/1wire/websockets/1wire-data-info.json)
 
 In this section, working with websockets, meaning fetching data from the TDC-E and sending data to the TDC-E device, will be described. Firstly, the implementation in the _Go_ programming language will be shown. Next, the _Node-RED_ application will be discussed.
 
