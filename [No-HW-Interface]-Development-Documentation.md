@@ -416,7 +416,7 @@ For direct access to values received from the 1-Wire sensor, a _Go_ program was 
 The command to fetch the data is as follows:
 
 ```go
-cat /sys/bus/w1/devices/10-000803676b81/w1_slave
+cat /sys/bus/w1/devices/10-00080366ca4a/w1_slave
 ```
 
 This command is then executed using the built-in _Go_ library `"os/exec"`. The following lines of code are used to do so:
