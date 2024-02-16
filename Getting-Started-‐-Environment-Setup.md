@@ -278,17 +278,20 @@ For this example, the DIO code found [here](https://github.com/SICKAG/sick_tdc-e
 Paste the following code into the file:
 
 ```
-FROM golang:1.19
+FROM meinside/alpine-golang:1.16.6-armv7
+
 WORKDIR /app
 
-COPY go.mod ./
+COPY . .
+
 RUN go mod download
 
 COPY *.go ./
 
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -o /detect-direct
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -o diogo main.go
 
-CMD ["/detect-direct"]
+ENTRYPOINT ["/app/diogo"]
+
 ```
 
 After the Dockerfile is created, the image needs to be built, pushed and pulled to the TDC-E, and a container needs to be created for the image. For help with the process, refer to [Getting Started - Build and Compose](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose). 
@@ -300,23 +303,26 @@ The Dockerfile for the application looks the following:
 
 
 ```
-FROM golang:1.19
+FROM meinside/alpine-golang:1.16.6-armv7
+
 WORKDIR /app
 
-COPY go.mod ./
+COPY . .
+
 RUN go mod download
 
 COPY *.go ./
 
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -o /detect-direct
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -o diogo main.go
 
-CMD ["/detect-direct"]
-```
-
-For its build image, the file uses `golang:1.19`. The work directory is `/app` and all files are copied into that particular work directory. This is where you will find the application if you enter the docker container. The Dockerfile then specifies that all go mods should be downloaded so that the program is able to run properly. Everything with the `.go` extension is copied into the folder and the application is then built locally, specifying the correct environment for the built. A `detect-direct` file is created, which is the program that will be running in the container. It does so by running the following statement:
+ENTRYPOINT ["/app/diogo"]
 
 ```
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -o /detect-direct
+
+For its build image, the file uses `meinside/alpine-golang:1.16.6-armv7`, which is an image by [meinside](https://hub.docker.com/u/meinside) that can be found [on the following link](https://hub.docker.com/layers/meinside/alpine-golang/1.16.6-armv7/images/sha256-db06c74dd2c18ec991fee003c39efba2b42128cbedca8dfac95c2fb3858c2afd?context=explore). The work directory is `/app` and all files are copied into that particular work directory. This is where you will find the application if you enter the docker container. The Dockerfile then specifies that all go mods should be downloaded so that the program is able to run properly. Everything with the `.go` extension is copied into the folder and the application is then built locally, specifying the correct environment for the built. A `diogo ` file is created, which is the program that will be running in the container. It does so by running the following statement:
+
+```
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -o /diogo 
 ```
 The Go programming language can build applications easily by just providing the keywords `go build`, which is why it is a good practice to built the file, then send it to the TDC-E. However, since in this case the application was built on Windows OS, and TDC-E runs on its own TDC OS, using ARMv7 architecture, building a Go program would result in a `.exe` file, which is unsuitable for a Linux environment. To fix this issue, Go operating system (`GOOS`) is set to `linux`, Go architecture (`GOARCH`) is set to `arm`, and the Go ARM version (`GOARM`) is set to 7.
 
