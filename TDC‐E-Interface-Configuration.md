@@ -176,6 +176,6 @@ This section describes the working environment for using 1-Wire. To set up an in
 
 Your 1-Wire device will need to reside within an environment that can provide it with its **exact voltage need**. The **TDC-E** works with voltages **9-36**, but also provides a **DIO (Digital I/O)** that supplies a wire with 5 V.
 
-For example, if your 1-Wire works with **5V**, it needs to reside within an environment that provides those 5 needed volts, since higher voltage would damage the device. If the sensor you want to use is of the same voltage as the TDC-E provides, no additional action is needed, and you can proceed to the next step.
+For example, if your 1-Wire works with **5V**, it needs to reside within an environment that provides those 5 needed volts, since higher voltage would damage the device. Thus, the 5V DIO pin is needed (pin 484 if not using HW Interface). If the sensor you want to use is of the same voltage as the TDC-E provides, no additional action is needed, and you can proceed to the next step.
 
 Pick the pin that would supply your 1-Wire with voltage, then set its Output to state **1***.* Consult your **TDC-E COMM connector terminals diagram** to set the correct wires for **GND, +5V DO** and the **1-Wire** data wire respectively.
