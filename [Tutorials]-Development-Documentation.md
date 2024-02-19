@@ -10,7 +10,7 @@ For ease of use of the following tutorial examples, `.bat` and `.sh` files have 
 * [Building and Pushing Registry Files with `.sh` and `.bat`](#21-building-and-pushing-registry-files-with-sh-and-bat)
 * [Building and Saving `.tar` Files with `.sh` and `.bat`](#22-building-and-saving-tar-files-with-sh-and-bat)
 
-A **prerequisite** to be able to run the presented files is installing Docker.
+A **prerequisite** to be able to run the presented files is **installing Docker**.
 
 # 1. Application Tutorials
 
