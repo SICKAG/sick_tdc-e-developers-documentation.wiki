@@ -26,6 +26,7 @@ To get started, select the area of interest below, and happy exploring!
 * [Interface Snippets](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets) 
 * [Examples](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/examples)
 * [Tutorials](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/tutorials)
+* [Useful Links](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Useful-Links)
 
 # 3. Quick Description of Contents
 
