@@ -3,6 +3,7 @@ In this section, project examples are described and explained. The examples show
 * [MQTT Node-RED GPS Application](#1-mqtt-node-red-gps-application)
 * [MySql Go DIO Application](#2-mysql-go-dio-application)
 * [MQTT MySql Go GPS Modem Application](#3-mqtt-mysql-go-gps-modem-application)
+* [Reboot Node-RED DIO Application](#4-reboot-node-red-dio-application)
 
 # 1. MQTT Node-RED GPS Application
 
@@ -656,6 +657,83 @@ func checkDatabase() {
 	}
 }
 ```
+
+
+# 4. Reboot Node-RED DIO Application
+
+[Link to Application Files](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/examples/reboot-node-red-dio)
+
+The reboot Node-RED DIO Application is a simple project that demonstrates how to reboot your device. It does so by accessing the device manager and sending a `PUT` request to the TDC-E. There are two program files inside the linked folder:
+
+* `DIO restart.json`
+* `api reboot.json`
+
+The `api reboot.json` file is a Node-RED program that reboots the entire TDC-E device by clicking on a button. The `DIO restart.json` file uses the API file, but adds a layer of logic as it automatically reboots the device as soon as a digital output's value is set from 0 to 1. If the program reads a 1 from the DIO, it sends a `PUT` request to the server and the device is rebooted as soon as the request is made.
+
+## 4.1. Environment Setup
+
+To run the application successfully, the following interfaces and services need to be set up:
+
+* DIO
+
+In this example, DIO A is used, which corresponds to the pin `gpio496`. For help with setting up the TDC-E interface configuration, refer to [this page](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Interface-Configuration#1-digital-input-output).
+
+## 4.2. Application Implementation
+
+In this section, application implementation is documented. Firstly, the `api reboot.json` is discussed. Then, `DIO restart.json` is described as the main focus of this section.
+
+### 4.2.1. The `api reboot.json` Flow
+
+In this flow, rebooting is done through sending a `PUT` request to the TDC-E's Device Manager [Swagger](ghttp://192.168.0.100/devicemanager/swagger/index.html). To that end, authentication and authorization is needed, and the following nodes should be downloaded via _Manage palette_ or `npm` before proceeding with the application:
+
+* `node-red-contrib-oauth2`
+
+The program's structure is the following:
+
+* an `inject` node
+* an `oauth2` node
+* a `function` node
+* a `http request` node
+* a `debug` node
+
+The image below shows how the application appears in the editor.
+
+![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/96a3e4d4-5720-4803-82b5-54e937109346)
+
+The `oauth2` node, as previously stated, connects to [Swagger](http://192.168.0.100/devicemanager/swagger/index.html) and makes an authorization request. The needed parameters are already set. Once the node returns an authorization token, the program uses the `function` node to set the headers and payload of the message, as the `PUT` request needs to be structured in a specific way to accept the request for rebooting the device. Once all set, the message is sent into the `http request` node, and the TDC-E's reboot should soon begin.
+
+To start the reboot process, only a click on the `timsestamp` button is needed.
+
+### 4.2.2. The `DIO restart.json` Flow
+
+In this flow, rebooting is done after the value of the DIO device changes from 0 to 1. Once this happens, a `PUT` request is sent to the TDC-E's Device Manager [Swagger](ghttp://192.168.0.100/devicemanager/swagger/index.html). To that end, authentication and authorization is needed, and the following nodes should be downloaded via _Manage palette_ or `npm` before proceeding with the application:
+
+* `node-red-contrib-oauth2`
+
+The program's structure is the following:
+
+* an `inject` node
+* an `exec` node
+* an `oauth2` node
+* 4 `function` nodes
+* a `http request` node
+* 2 `debug` nodes
+
+The image below shows how the application appears in the editor.
+
+![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/1b3b4d4a-209f-4585-849b-0374ee593f9f)
+
+The program does not need to be run manually, as it starts as soon as the Node-RED container is up. The 7inject` node reads the value of the connected DIO device (set as DIO A) using the command:
+
+```
+cat /sys/class/gpio/gpio496/value. 
+```
+
+If another GPIO is used as the digital output, the file path the program looks up should change according to your DIO pin. For example, if F was used instead of A, the file path would be the following: 
+
+The `oauth2` node connects to [Swagger](http://192.168.0.100/devicemanager/swagger/index.html) and makes an authorization request. The needed parameters are already set. Once the node returns an authorization token, the program uses the `function` node to set the headers and payload of the message, as the `PUT` request needs to be structured in a specific way to accept the request for rebooting the device. Once all set, the message is sent into the `http request` node, and the TDC-E's reboot should soon begin.
+
+
 
 
 
