@@ -22,7 +22,7 @@ An **alternate method** of setting the DIO devices is using internal Linux comma
 echo XXX > /sys/class/gpio/export
 ```
 
-The X part is the GPIO pin corresponding to a digital input and/or output. Consult the How to use Digital-I/O blocks manual for finding the correct gpio for your use case. 
+The X part is the GPIO pin corresponding to a digital input and/or output. Consult the How to use Digital-I/O blocks manual for finding the correct gpio for your use case. Make sure to expose all relevant DIOs!
 
 To set a device as an output, type:
 
