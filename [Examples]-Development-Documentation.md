@@ -726,15 +726,11 @@ The image below shows how the application appears in the editor.
 The program does not need to be run manually, as it starts as soon as the Node-RED container is up. The 7inject` node reads the value of the connected DIO device (set as DIO A) using the command:
 
 ```
-cat /sys/class/gpio/gpio496/value. 
+cat /sys/class/gpio/gpio496/value 
 ```
 
-If another GPIO is used as the digital output, the file path the program looks up should change according to your DIO pin. For example, if F was used instead of A, the file path would be the following: 
+If another GPIO is used as the digital output, the file path the program looks up should change according to your DIO pin.
+
+The value fetched from the `exec` node is now parsed, and the state of the DIO is checked. If the payload that we fetched from the terminal command is equal to 1 and the state as of now is "OFF", which is "OFF" by default, the `msg.payload` is set to the simple keyword `"yes"`. If this condition is not true, the payload is set to a `"no"`. Now, the message is forwarded to the next node. The next node checks the restart condition. If the value of the payload is equal to `"yes"`, the flow continues, and the last part of the code is the same as the `api reboot.json` file.
 
 The `oauth2` node connects to [Swagger](http://192.168.0.100/devicemanager/swagger/index.html) and makes an authorization request. The needed parameters are already set. Once the node returns an authorization token, the program uses the `function` node to set the headers and payload of the message, as the `PUT` request needs to be structured in a specific way to accept the request for rebooting the device. Once all set, the message is sent into the `http request` node, and the TDC-E's reboot should soon begin.
-
-
-
-
-
-
