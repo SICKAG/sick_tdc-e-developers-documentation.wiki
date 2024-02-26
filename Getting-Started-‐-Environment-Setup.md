@@ -338,6 +338,9 @@ A MySql environment is created for the purpose of storing and retrieving data to
 
 ### 5.1.1. Creating an Image
 
+For help with building an image, refer to [this link](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#1-building-an-image).
+
+
 The image for the MySql Environment has already been created by the original author, though the image needs a few adjustments to ensure compatibility with multiple programs. We also want to import created databases and tables without the need to manually create them inside the TDC-E's `mysql` environment. Thus, we build another Dockerfile from the pre-existing image.
 
 Firstly, we create a new `entrypoint.sh` file. In this file, we specify the databases and data tables we want to create as we deploy our image and container to the TDC-E, removing the need to manually add them by traversing the TDC OS later. The code below shows the structure of the databases and tables used in some of the examples described in this documentation. If another database or table is needed, it can be specified here before repeating the four steps to creating an application environment.
@@ -479,112 +482,111 @@ If no other parameter setting is needed, go to [Providing a Container for the Im
 
 ### 6.1.1. Creating an Image
 
-The image for the MySql Environment has already been created by the original author, though the image needs a few adjustments to ensure compatibility with multiple programs. We also want to import created databases and tables without the need to manually create them inside the TDC-E's `mysql` environment. Thus, we build another Dockerfile from the pre-existing image.
+For help with building an image, refer to [this link](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#1-building-an-image). The `build.bat` file that is located in the `docker` folder of the application files also serves as a script that builds the image, then creates a `.tar` file that can be uploaded to the [Portainer](http://192.168.0.100:9000/).
 
-Firstly, we create a new `entrypoint.sh` file. In this file, we specify the databases and data tables we want to create as we deploy our image and container to the TDC-E, removing the need to manually add them by traversing the TDC OS later. The code below shows the structure of the databases and tables used in some of the examples described in this documentation. If another database or table is needed, it can be specified here before repeating the four steps to creating an application environment.
+The author's image is already operational and can run your MQTT service, but if we want to set specific parameters for the Mosquitto Broker, we need to change the `mosquitto.conf` file that comes with the service. In this example, we set a username and password for the MQTT service. As the service requires multiple files, go to the link below to be able to set the needed files.
 
-```plaintext
-#!/bin/bash
+[Link to Application Files](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/mqtt/docker)
 
-sleep 30;
+To set the username and password, and to unable anonymous connection to the broker, the following two lines in the `mosquitto.conf`, present in the linked files, were uncommented:
 
-mysql -e "CREATE DATABASE IF NOT EXISTS gpslocation;";
-mysql -e "CREATE DATABASE IF NOT EXISTS diobase;"
-mysql -e "CREATE DATABASE IF NOT EXISTS analog_base;"
-mysql -e "CREATE TABLE IF NOT EXISTS gpslocation.gpsdata (id integer PRIMARY KEY AUTO_INCREMENT, latitude double, longitude double, time datetime, altitude double, speedKnots double, speedMph double, speedKmh double, course integer, fix integer, numberOfSatellites integer, gpsFixAvailable boolean, hdop double);"
-mysql -e "CREATE TABLE IF NOT EXISTS diobase.dios (id integer PRIMARY KEY AUTO_INCREMENT, duration varchar(20), whattime timestamp);"
-mysql -e "CREATE TABLE IF NOT EXISTS analog_base.analogi (id integer PRIMARY KEY AUTO_INCREMENT, whattime timestamp, value float);"
+```
+allow_anonymous false
+password_file /mosquitto/config/password_file
+
 ```
 
-Now, we create a file named Dockerfile. In it, paste the following content:
+The first line sets allowing anonymous connections to false, while the second line provides a path link to the password file in which a username and password will be created. The file that specifies the password will be on the path `/mosquitto/config/password_file`. Now, we want to copy those parameters into the configuration file that will be run on the TDC-E. This will be done so that we will create a new _Dockerfile_ which will be used to create a new _Docker Image_.
+
+The Dockerfile that would set the username and password is shown below.
 
 ```plaintext
-FROM x11tete11x/arm32v7-mysql
+FROM jakezp/arm32v7-mqtt
 
-COPY init.sh .
+COPY mosquitto.conf /mosquitto/config/mosquitto.conf
 
-RUN sed -i '$ d' entrypoint.sh 
-RUN echo './init.sh &' >> /entrypoint.sh
-RUN echo 'exec "$@"' >> /entrypoint.sh
+# Create the password file and hash the password
+RUN echo "user1:password" > /tmp/password_file && \
+    mosquitto_passwd -U /tmp/password_file && \
+    cp /tmp/password_file /mosquitto/config/password_file && \
+    cp /tmp/password_file /mosquitto/config/local_password_file && \
+    rm /tmp/password_file
+
+# Copy the password file back to the local filesystem
+VOLUME /mosquitto/config
+
+CMD ["mosquitto", "-c", "/mosquitto/config/mosquitto.conf"]
+
 ```
-
-After the Dockerfile is created, the image needs to be built, pushed and pulled to the TDC-E. For help with the process, refer to [Getting Started - Build and Compose](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose). 
-
 
 ### 6.1.2. Providing a Container for the Image
 
-To assign the created image to a container, a **docker-compose.yml file** is created. The structure of the file is as following:
+To assign the image to a container, a **docker-compose.yml file** is created. The structure of the file is as following:
 
 ```plaintext
-s:
-  mysql-db:
-    image: registry.mobilisis.com/elena.krzina/docs/mysql:latest
-    container_name: mysqldb
+version: '2'
+
+services:
+  mosquitto:
+    image: mosquitto-confed
     restart: always
-    environment:
-      MYSQL_ROOT_PASSWORD: TDC_arch2023
-      MYSQL_USER: root
-      MYSQL_PASSWORD: TDC_arch2023
-      TZ: Europe/Zagreb
+    container_name: mosquitto
     ports:
-      - "3306:3306"
-    command: ['mysqld', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci','--default-time-zone=+04:00']
+      - "1883:1883"
+      - "9001:9001"
 ```
 
 For help with starting the container, refer to [this](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#2-creating-a-container) section.
 
-The second way of creating and starting the container is by using the following line:
-
-```
-docker compose up [OPTIONS] [SERVICE...]
-```
-
-Run this command in the TDC-E's terminal in the same folder as your **docker-compose.yml** file. The container and, by extension, your application, should now start running.
 
 ## 6.2. File Breakdown
 
-In this section, a detailed breakdown of the Dockerfile and docker-compose.yml for Go will be provided.
+In this section, a detailed breakdown of the Dockerfile and docker-compose.yml will be provided.
+
 ### 6.2.1. Dockerfile
 
 The Dockerfile for the image is the following:
 
 ```plaintext
-FROM x11tete11x/arm32v7-mysql
+FROM jakezp/arm32v7-mqtt
 
-COPY init.sh .
+COPY mosquitto.conf /mosquitto/config/mosquitto.conf
 
-RUN sed -i '$ d' entrypoint.sh 
-RUN echo './init.sh &' >> /entrypoint.sh
-RUN echo 'exec "$@"' >> /entrypoint.sh
+# Create the password file and hash the password
+RUN echo "user1:password" > /tmp/password_file && \
+    mosquitto_passwd -U /tmp/password_file && \
+    cp /tmp/password_file /mosquitto/config/password_file && \
+    cp /tmp/password_file /mosquitto/config/local_password_file && \
+    rm /tmp/password_file
+
+# Copy the password file back to the local filesystem
+VOLUME /mosquitto/config
+
+CMD ["mosquitto", "-c", "/mosquitto/config/mosquitto.conf"]
+
 ```
 
-The _Dockerfile_ is created by importing the aforementioned image by `x11tete11x` and copying a _init.sh_ file from the same directory as the _Dockerfile._ The `exec "$@"` line is moved to the end of the file so that the program doesn't end before the databases are added, and the _init.sh_ file is run in the background.
+This file uses the base image we specified earlier, `jakezp/arm32v7-mqtt`. The next command that is run is the echo command. It specifies the pair `user:password`, which is set to the username `user1` and password `password`. This text is written to the file location `/tmp/password_file`, which is a temporary file used to store this information. Then, the command `mosquitto_passwd -U` is run on that location, which hashes the plaintext password and creates a hashed, unreadable password. Now, this hashed password file is copied to the location `/mosquitto/config/local_password_file`, which provides a backup of the password file within the Docker container, before the file is safely removed.
 
+Now, the password is copied back to the local filesystem, and the command `mosquitto` with the `-c` flag is run. The `-c` flag is used to start the broker service with the set configuration file. The path of the configuration file is specified as the last parameter of the `CMD` command.
 ### 6.2.2. Docker-compose.yml
 
 The docker-compose.yml in question is the following:
 
 ```plaintext
-version: "2"
+version: '2'
 
 services:
-  mysql-db:
-    image: registry-name:1.0.0
-    container_name: mysqldb
+  mosquitto:
+    image: mosquitto-confed
     restart: always
-    environment:
-      MYSQL_ROOT_PASSWORD: TDC_arch2023
-      MYSQL_USER: root
-      MYSQL_PASSWORD: TDC_arch2023
-      TZ: Europe/Zagreb
+    container_name: mosquitto
     ports:
-      - "3306:3306"
-    command: ['mysqld', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci','--default-time-zone=+04:00']
+      - "1883:1883"
+      - "9001:9001"
 ```
 
 Firstly, the docker-compose.yml file specifies the **version** of the file, which is `2`. It's important to note that the [Portainer](http://192.168.0.100:9000/) service does not, at the moment, allow .yml versions beyond 2, which is why the latest version has not been specified.
 
-The service that the docker-compose.yml sets up is `mysql-db`. It uses the previously created image, sets the container name to `mysqldb` and always restarts. The assigned port is **3306**, which is the standard MySql port. The image is pulled from the registry where it has been pushed to. It further sets up the environment by adding a user (**root**) and password (**TDC_arch2023**). Since the image operates on a different time zone, a new time zone for Europe/Zagreb is set as that is the time zone that was used when the image was developed. 
-
-Finally, it runs the command `command: ['mysqld', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci','--default-time-zone=+04:00']`. The first command, `mysqld`, runs `mysql`. The second option sets the character set to `utf8mb4` and the third sets the collation server to `utf8mb4_unicode_ci`. Lastly, if the time zone needs to be changed or modified due to some circumstances, one can add a parameter specifying the change in time (in this case, `+04:00`).
+The service that will be installed is called `mosquitto`. The image it creates this service from is `mosquitto-confed`, which is created by the _Dockerfile_ specified above. The service `always` restarts, the name of the container is set to `mosquitto`, and the ports that will be exposed are `1883:1883` and `9001:9001`. Two ports are exposed as `1883` is used for MQTT, while `9001` is used for web sockets.
 
