@@ -8,7 +8,7 @@ The page discusses the following topics:
 * [Setting up C# Application Environment](#3-setting-up-c-application-environment)
 * [Setting up Go Application Environment](#4-setting-up-go-application-environment)
 * [Setting up MySQL Environment](#5-setting-up-mysql-environment)
-* [Setting up MQTT Environment](#6-setting-up-mqtt-environment-mosquitto)
+* [Setting up MQTT (Mosquitto) Environment](#6-setting-up-mqtt-environment-(mosquitto))
 
 Setting up Node-RED is here an installation guide, while other topics focus on creating an environment for developed applications. MySQL and MQTT are special services which 
 
