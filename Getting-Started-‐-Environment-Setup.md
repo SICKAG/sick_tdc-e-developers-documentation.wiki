@@ -8,8 +8,9 @@ The page discusses the following topics:
 * [Setting up C# Application Environment](#3-setting-up-c-application-environment)
 * [Setting up Go Application Environment](#4-setting-up-go-application-environment)
 * [Setting up MySQL Environment](#5-setting-up-mysql-environment)
+* [Setting up MQTT Environment](#6-setting-up-mqtt-environment)
 
-Setting up Node-RED is here an installation guide, while other topics focus on creating an environment for developed applications.
+Setting up Node-RED is here an installation guide, while other topics focus on creating an environment for developed applications. MySQL and MQTT are special services which 
 
 Creating Environments usually involves the following four steps:
 
@@ -464,3 +465,126 @@ The container will be run on each restart of the device. For working with the da
 * `mysql -u username -p database_name < file.sql` - importing mysql file
 * `show databases;` - list all available databases **inside mysql**
 * `use [database];` - use a specific database **inside mysql**
+
+# 6. Setting up MQTT (Mosquitto)
+
+## 6.1. Creating Environment
+
+A MQTT Broker service is often used as a lightweight messaging protocol for sensors and mobile devices and works well with unreliable networks and latency due to its quality of service options. In this section, we demonstrate setting up the Mosquitto MQTT Broker.
+
+For the core setup, only the correct Moquitto image is needed. As the official [_Eclipse Mosquitto_ image](https://hub.docker.com/_/eclipse-mosquitto) runs for `amd64`, `arm32v6`, `arm64v8`, `i386`, `ppc64le` and `s390x`, and the TDC-E runs on `ARM 32v7`, we need another image to match the needed architecture. To that end, in this example, we use the `jakezp/arm32v7-mqtt` image found [here](https://hub.docker.com/r/jakezp/arm32v7-mqtt). This image by [jakezp](https://hub.docker.com/u/jakezp) matches the required architecture, and if no other setup is needed, one can use this image with no need for further work.
+
+If no other parameter setting is needed, go to []() as no further action is needed. But if parameters like the username, password, inflight bytes, keep alive duration, QoS or message size limit are required, the image will first need to be edited. To that end, a new image is created.
+ 
+
+### 6.1.1. Creating an Image
+
+The image for the MySql Environment has already been created by the original author, though the image needs a few adjustments to ensure compatibility with multiple programs. We also want to import created databases and tables without the need to manually create them inside the TDC-E's `mysql` environment. Thus, we build another Dockerfile from the pre-existing image.
+
+Firstly, we create a new `entrypoint.sh` file. In this file, we specify the databases and data tables we want to create as we deploy our image and container to the TDC-E, removing the need to manually add them by traversing the TDC OS later. The code below shows the structure of the databases and tables used in some of the examples described in this documentation. If another database or table is needed, it can be specified here before repeating the four steps to creating an application environment.
+
+```plaintext
+#!/bin/bash
+
+sleep 30;
+
+mysql -e "CREATE DATABASE IF NOT EXISTS gpslocation;";
+mysql -e "CREATE DATABASE IF NOT EXISTS diobase;"
+mysql -e "CREATE DATABASE IF NOT EXISTS analog_base;"
+mysql -e "CREATE TABLE IF NOT EXISTS gpslocation.gpsdata (id integer PRIMARY KEY AUTO_INCREMENT, latitude double, longitude double, time datetime, altitude double, speedKnots double, speedMph double, speedKmh double, course integer, fix integer, numberOfSatellites integer, gpsFixAvailable boolean, hdop double);"
+mysql -e "CREATE TABLE IF NOT EXISTS diobase.dios (id integer PRIMARY KEY AUTO_INCREMENT, duration varchar(20), whattime timestamp);"
+mysql -e "CREATE TABLE IF NOT EXISTS analog_base.analogi (id integer PRIMARY KEY AUTO_INCREMENT, whattime timestamp, value float);"
+```
+
+Now, we create a file named Dockerfile. In it, paste the following content:
+
+```plaintext
+FROM x11tete11x/arm32v7-mysql
+
+COPY init.sh .
+
+RUN sed -i '$ d' entrypoint.sh 
+RUN echo './init.sh &' >> /entrypoint.sh
+RUN echo 'exec "$@"' >> /entrypoint.sh
+```
+
+After the Dockerfile is created, the image needs to be built, pushed and pulled to the TDC-E. For help with the process, refer to [Getting Started - Build and Compose](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose). 
+
+
+### 6.1.2. Providing a Container for the Image
+
+To assign the created image to a container, a **docker-compose.yml file** is created. The structure of the file is as following:
+
+```plaintext
+s:
+  mysql-db:
+    image: registry.mobilisis.com/elena.krzina/docs/mysql:latest
+    container_name: mysqldb
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: TDC_arch2023
+      MYSQL_USER: root
+      MYSQL_PASSWORD: TDC_arch2023
+      TZ: Europe/Zagreb
+    ports:
+      - "3306:3306"
+    command: ['mysqld', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci','--default-time-zone=+04:00']
+```
+
+For help with starting the container, refer to [this](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#2-creating-a-container) section.
+
+The second way of creating and starting the container is by using the following line:
+
+```
+docker compose up [OPTIONS] [SERVICE...]
+```
+
+Run this command in the TDC-E's terminal in the same folder as your **docker-compose.yml** file. The container and, by extension, your application, should now start running.
+
+## 6.2. File Breakdown
+
+In this section, a detailed breakdown of the Dockerfile and docker-compose.yml for Go will be provided.
+### 6.2.1. Dockerfile
+
+The Dockerfile for the image is the following:
+
+```plaintext
+FROM x11tete11x/arm32v7-mysql
+
+COPY init.sh .
+
+RUN sed -i '$ d' entrypoint.sh 
+RUN echo './init.sh &' >> /entrypoint.sh
+RUN echo 'exec "$@"' >> /entrypoint.sh
+```
+
+The _Dockerfile_ is created by importing the aforementioned image by `x11tete11x` and copying a _init.sh_ file from the same directory as the _Dockerfile._ The `exec "$@"` line is moved to the end of the file so that the program doesn't end before the databases are added, and the _init.sh_ file is run in the background.
+
+### 6.2.2. Docker-compose.yml
+
+The docker-compose.yml in question is the following:
+
+```plaintext
+version: "2"
+
+services:
+  mysql-db:
+    image: registry-name:1.0.0
+    container_name: mysqldb
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: TDC_arch2023
+      MYSQL_USER: root
+      MYSQL_PASSWORD: TDC_arch2023
+      TZ: Europe/Zagreb
+    ports:
+      - "3306:3306"
+    command: ['mysqld', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci','--default-time-zone=+04:00']
+```
+
+Firstly, the docker-compose.yml file specifies the **version** of the file, which is `2`. It's important to note that the [Portainer](http://192.168.0.100:9000/) service does not, at the moment, allow .yml versions beyond 2, which is why the latest version has not been specified.
+
+The service that the docker-compose.yml sets up is `mysql-db`. It uses the previously created image, sets the container name to `mysqldb` and always restarts. The assigned port is **3306**, which is the standard MySql port. The image is pulled from the registry where it has been pushed to. It further sets up the environment by adding a user (**root**) and password (**TDC_arch2023**). Since the image operates on a different time zone, a new time zone for Europe/Zagreb is set as that is the time zone that was used when the image was developed. 
+
+Finally, it runs the command `command: ['mysqld', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci','--default-time-zone=+04:00']`. The first command, `mysqld`, runs `mysql`. The second option sets the character set to `utf8mb4` and the third sets the collation server to `utf8mb4_unicode_ci`. Lastly, if the time zone needs to be changed or modified due to some circumstances, one can add a parameter specifying the change in time (in this case, `+04:00`).
+
