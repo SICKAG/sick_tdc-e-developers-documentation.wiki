@@ -474,7 +474,7 @@ A MQTT Broker service is often used as a lightweight messaging protocol for sens
 
 For the core setup, only the correct Moquitto image is needed. As the official [_Eclipse Mosquitto_ image](https://hub.docker.com/_/eclipse-mosquitto) runs for `amd64`, `arm32v6`, `arm64v8`, `i386`, `ppc64le` and `s390x`, and the TDC-E runs on `ARM 32v7`, we need another image to match the needed architecture. To that end, in this example, we use the `jakezp/arm32v7-mqtt` image found [here](https://hub.docker.com/r/jakezp/arm32v7-mqtt). This image by [jakezp](https://hub.docker.com/u/jakezp) matches the required architecture, and if no other setup is needed, one can use this image with no need for further work.
 
-If no other parameter setting is needed, go to []() as no further action is needed. But if parameters like the username, password, inflight bytes, keep alive duration, QoS or message size limit are required, the image will first need to be edited. To that end, a new image is created.
+If no other parameter setting is needed, go to [Providing a Container for the Image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Environment-Setup#612-providing-a-container-for-the-image) as no further action is needed after the image is uploaded to the TDC-E via [Portainer](http://192.168.0.100:9000/). But if parameters like the username, password, inflight bytes, keep alive duration, QoS or message size limit are required, the image will first need to be edited. To that end, a new image is created.
  
 
 ### 6.1.1. Creating an Image
