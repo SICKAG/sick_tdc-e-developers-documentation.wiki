@@ -121,7 +121,7 @@ Other lines such as `- /dev:/dev` serve the same purpose. They link `/dev` from 
 
 # 2. Setting up Python Application Environment
 
-To set up a Python application environment so that the created Go program can be safely deployed to the TDC-E, a Dockerfile and a .yml file need to be created before the image can be pulled to the TDC.
+To set up a Python application environment so that the created Python program can be safely deployed to the TDC-E, a Dockerfile and a .yml file need to be created before the image can be pulled to the TDC.
 
 ## 2.1. Creating Environment
 
@@ -475,20 +475,21 @@ The container will be run on each restart of the device. For working with the da
 
 A MQTT Broker service is often used as a lightweight messaging protocol for sensors and mobile devices and works well with unreliable networks and latency due to its quality of service options. In this section, we demonstrate setting up the Mosquitto MQTT Broker.
 
-For the core setup, only the correct Moquitto image is needed. As the official [_Eclipse Mosquitto_ image](https://hub.docker.com/_/eclipse-mosquitto) runs for `amd64`, `arm32v6`, `arm64v8`, `i386`, `ppc64le` and `s390x`, and the TDC-E runs on `ARM 32v7`, we need another image to match the needed architecture. To that end, in this example, we use the `jakezp/arm32v7-mqtt` image found [here](https://hub.docker.com/r/jakezp/arm32v7-mqtt). This image by [jakezp](https://hub.docker.com/u/jakezp) matches the required architecture, and if no other setup is needed, one can use this image with no need for further work.
+For the core setup, only the correct _Mosquitto_ image is needed. As the official [_Eclipse Mosquitto_ image](https://hub.docker.com/_/eclipse-mosquitto) runs for `amd64`, `arm32v6`, `arm64v8`, `i386`, `ppc64le` and `s390x`, and the TDC-E runs on `ARM 32v7`, we need another image to match the needed architecture. To that end, in this example, we use the `jakezp/arm32v7-mqtt` image found [here](https://hub.docker.com/r/jakezp/arm32v7-mqtt). This image by [jakezp](https://hub.docker.com/u/jakezp) matches the required architecture, and if no other setup is needed, one can simply upload this image to the TDC-E and start using it.
 
 If no other parameter setting is needed, go to [Providing a Container for the Image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Environment-Setup#612-providing-a-container-for-the-image) as no further action is needed after the image is uploaded to the TDC-E via [Portainer](http://192.168.0.100:9000/). But if parameters like the username, password, inflight bytes, keep alive duration, QoS or message size limit are required, the image will first need to be edited. To that end, a new image is created.
  
+_**NOTE:** In the application files, you will find a `mosquitto.conf` file. This file is the standard configuration file for the service and contains all possible configurations of the broker. To set a parameter, simply uncomment it and set a value of the appropriate format._
 
 ### 6.1.1. Creating an Image
 
 For help with building an image, refer to [this link](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#1-building-an-image). The `build.bat` file that is located in the `docker` folder of the application files also serves as a script that builds the image, then creates a `.tar` file that can be uploaded to the [Portainer](http://192.168.0.100:9000/).
 
-The author's image is already operational and can run your MQTT service, but if we want to set specific parameters for the Mosquitto Broker, we need to change the `mosquitto.conf` file that comes with the service. In this example, we set a username and password for the MQTT service. As the service requires multiple files, go to the link below to be able to set the needed files.
+The author's image is already operational and can run your MQTT service, but if we want to set specific parameters for the Mosquitto Broker, we need to change the `mosquitto.conf` file that comes with the service. In this example, we set a username and password for the MQTT service. As the service requires multiple files, go to the link below to be able to set the needed files. You will find the `Dockerfile`, `docker-compose.yml` and `mosquitto.conf` of the project in the `docker` subdirectory.
 
-[Link to Application Files](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/mqtt/docker)
+[Link to Application Files](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/mqtt)
 
-To set the username and password, and to unable anonymous connection to the broker, the following two lines in the `mosquitto.conf`, present in the linked files, were uncommented:
+To set the username and password, and to disable anonymous connection to the broker, the following two lines in the `mosquitto.conf`, present in the linked files, were uncommented:
 
 ```
 allow_anonymous false
@@ -496,9 +497,9 @@ password_file /mosquitto/config/password_file
 
 ```
 
-The first line sets allowing anonymous connections to false, while the second line provides a path link to the password file in which a username and password will be created. The file that specifies the password will be on the path `/mosquitto/config/password_file`. Now, we want to copy those parameters into the configuration file that will be run on the TDC-E. This will be done so that we will create a new _Dockerfile_ which will be used to create a new _Docker Image_.
+The first line sets allowing anonymous connections to false, while the second line provides a path link to the password file in which a username and password will be created. The file that specifies the password has the path `/mosquitto/config/password_file`. Now, we want to copy those parameters into the configuration file that will be running on the TDC-E as a service. This will be done so that we will create a new _Dockerfile_ which will be used to create a new _Docker Image_.
 
-The Dockerfile that would set the username and password is shown below.
+The Dockerfile that sets the username and password is shown below.
 
 ```plaintext
 FROM jakezp/arm32v7-mqtt
@@ -521,7 +522,7 @@ CMD ["mosquitto", "-c", "/mosquitto/config/mosquitto.conf"]
 
 ### 6.1.2. Providing a Container for the Image
 
-To assign the image to a container, a **docker-compose.yml file** is created. The structure of the file is as following:
+To assign the image to a container, a **docker-compose.yml file** is created. The structure of the file is as follows:
 
 ```plaintext
 version: '2'
@@ -569,6 +570,7 @@ CMD ["mosquitto", "-c", "/mosquitto/config/mosquitto.conf"]
 This file uses the base image we specified earlier, `jakezp/arm32v7-mqtt`. The next command that is run is the echo command. It specifies the pair `user:password`, which is set to the username `user1` and password `password`. This text is written to the file location `/tmp/password_file`, which is a temporary file used to store this information. Then, the command `mosquitto_passwd -U` is run on that location, which hashes the plaintext password and creates a hashed, unreadable password. Now, this hashed password file is copied to the location `/mosquitto/config/local_password_file`, which provides a backup of the password file within the Docker container, before the file is safely removed.
 
 Now, the password is copied back to the local filesystem, and the command `mosquitto` with the `-c` flag is run. The `-c` flag is used to start the broker service with the set configuration file. The path of the configuration file is specified as the last parameter of the `CMD` command.
+
 ### 6.2.2. Docker-compose.yml
 
 The docker-compose.yml in question is the following:
