@@ -4,6 +4,7 @@ In this section, project examples are described and explained. The examples show
 * [MySql Go DIO Application](#2-mysql-go-dio-application)
 * [MQTT MySql Go GPS Modem Application](#3-mqtt-mysql-go-gps-modem-application)
 * [Reboot Node-RED DIO Application](#4-reboot-node-red-dio-application)
+* [MQTT Go AIN Application](#5-mqtt-go-ain-application)
 
 # 1. MQTT Node-RED GPS Application
 
@@ -734,3 +735,40 @@ If another GPIO is used as the digital output, the file path the program looks u
 The value fetched from the `exec` node is now parsed, and the state of the DIO is checked. If the payload that we fetched from the terminal command is equal to 1 and the state as of now is "OFF", which is "OFF" by default, the `msg.payload` is set to the simple keyword `"yes"`. If this condition is not true, the payload is set to a `"no"`. Now, the message is forwarded to the next node. The next node checks the restart condition. If the value of the payload is equal to `"yes"`, the flow continues, and the last part of the code is the same as the `api reboot.json` file.
 
 The `oauth2` node connects to [Swagger](http://192.168.0.100/devicemanager/swagger/index.html) and makes an authorization request. The needed parameters are already set. Once the node returns an authorization token, the program uses the `function` node to set the headers and payload of the message, as the `PUT` request needs to be structured in a specific way to accept the request for rebooting the device. Once all set, the message is sent into the `http request` node, and the TDC-E's reboot should soon begin.
+
+# 5. MQTT Go AIN Application
+
+[Link to Application Files](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/examples/mqtt-go-ain)
+
+This application uses Node-RED to set up a connection to a MQTT broker and fetches GPS data via a dedicated websocket continuously to write the data to the TDC-E's internal memory. 
+
+## 1.1. Environment Setup
+
+To run the application successfully, the following interfaces and services need to be set up:
+
+* GPS
+* MQTT
+
+If help is needed for setting up GPS, refer to the TDC-E Interface Configuration [for GPS.](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Interface-Configuration#5-gps) The MQTT broker in the application is not set, as an MQTT server is needed. The server can easily be set up inside the Node-RED application by clicking on the `mqtt` node and adding a new broker address.
+
+## 1.2. Application Implementation
+
+The application that writes messages into a file, sends the message to an MQTT broker and gets GPS data is made with the following nodes:
+
+* `websocket in`
+* `function`
+* `debug`
+* `input`
+* `write file`
+* `mqtt out`
+
+A screenshot of the application design is provided below:
+
+![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/0cf7bcc6-3c3a-49c9-9353-5da15f309ce9)
+
+The programs listens to two inputs: those are a `websocket out` node that continuously fetches GPS data and sets the flow's GPS variable to the current value, and an `input` node that listens on port `45000` for buffer input.
+
+The `add-gps-timestamp` node then parses the data into a readable and functional format, and the object created by the function is written into the debug screen on the right panel of the screen. The object is optionally sent to the `mqtt` broker, whose parameters should be set by the user of the application. The `MQTT broker address` and `QoS` should be set.
+
+***NOTE:*** *Node-RED does not process QoS 2 and QoS 3 and additional functionalities need to be implemented to that effect.*
+
