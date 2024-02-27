@@ -343,6 +343,9 @@ For help with building an image, refer to [this link](https://github.com/SICKAG/
 
 The image for the MySql Environment has already been created by the original author, though the image needs a few adjustments to ensure compatibility with multiple programs. We also want to import created databases and tables without the need to manually create them inside the TDC-E's `mysql` environment. Thus, we build another Dockerfile from the pre-existing image.
 
+For help with the process, a `mysql` directory with needed files has been created.
+[Link to Application Files](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/mysql)
+ 
 Firstly, we create a new `entrypoint.sh` file. In this file, we specify the databases and data tables we want to create as we deploy our image and container to the TDC-E, removing the need to manually add them by traversing the TDC OS later. The code below shows the structure of the databases and tables used in some of the examples described in this documentation. If another database or table is needed, it can be specified here before repeating the four steps to creating an application environment.
 
 ```plaintext
