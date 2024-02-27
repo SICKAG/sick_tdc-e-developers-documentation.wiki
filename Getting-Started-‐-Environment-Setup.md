@@ -488,7 +488,7 @@ _**NOTE:** In the application files, you will find a `mosquitto.conf` file. This
 
 For help with building an image, refer to [this link](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Build-and-Compose#1-building-an-image). The `build.bat` file that is located in the `docker` folder of the application files also serves as a script that builds the image, then creates a `.tar` file that can be uploaded to the [Portainer](http://192.168.0.100:9000/).
 
-The author's image is already operational and can run your MQTT service, but if we want to set specific parameters for the Mosquitto Broker, we need to change the `mosquitto.conf` file that comes with the service. In this example, we set a username and password for the MQTT service. As the service requires multiple files, go to the link below to be able to set the needed files. You will find the `Dockerfile`, `docker-compose.yml` and `mosquitto.conf` of the project in the `docker` subdirectory.
+The author's image is already operational and can run your MQTT service, but if we want to set specific parameters for the Mosquitto Broker, we need to change the `mosquitto.conf` file that comes with the service. In this example, we set a username and password for the MQTT service. As the service requires multiple files, go to the link below to be able to set the needed files.
 
 [Link to Application Files](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/mqtt)
 
