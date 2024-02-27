@@ -19,7 +19,7 @@ To run the application successfully, the following interfaces and services need 
 * GPS
 * MQTT
 
-If help is needed for setting up GPS, refer to the TDC-E Interface Configuration [for GPS.](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Interface-Configuration#5-gps) The MQTT broker in the application is not set, as an MQTT server is needed. The server can easily be set up inside the Node-RED application by clicking on the `mqtt` node and adding a new broker address.
+If help is needed for setting up GPS, refer to the TDC-E Interface Configuration [for GPS.](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Interface-Configuration#5-gps) The MQTT broker in the application is not set, as an MQTT server is needed. The server can easily be set up inside the Node-RED application by clicking on the `mqtt` node and adding a new broker address. For help with setting up the MQTT broker, refer to [this setup page](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Environment-Setup#6-setting-up-mosquitto-environment).
 
 ## 1.2. Application Implementation
 
@@ -742,33 +742,119 @@ The `oauth2` node connects to [Swagger](http://192.168.0.100/devicemanager/swagg
 
 This application uses Node-RED to set up a connection to a MQTT broker and fetches GPS data via a dedicated websocket continuously to write the data to the TDC-E's internal memory. 
 
-## 1.1. Environment Setup
+## 5.1. Environment Setup
 
 To run the application successfully, the following interfaces and services need to be set up:
 
-* GPS
+* AIN
 * MQTT
 
-If help is needed for setting up GPS, refer to the TDC-E Interface Configuration [for GPS.](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Interface-Configuration#5-gps) The MQTT broker in the application is not set, as an MQTT server is needed. The server can easily be set up inside the Node-RED application by clicking on the `mqtt` node and adding a new broker address.
+If help is needed for setting up AIN, refer to the TDC-E Interface Configuration [for AIN](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/TDC%E2%80%90E-Interface-Configuration#2-analog-input). For help with setting up the MQTT broker, refer to [this setup page](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Environment-Setup#6-setting-up-mosquitto-environment).
 
-## 1.2. Application Implementation
+## 5.2. Application Implementation
 
-The application that writes messages into a file, sends the message to an MQTT broker and gets GPS data is made with the following nodes:
+This is a relatively simple MQTT AIN example that relies on the `github.com/gorilla/websocket` and `github.com/eclipse/paho.mqtt.golang` GitHub packages to connect and send AIN data to a set MQTT broker. It also implements two local packages that were made using those libraries to help build needed functions for the application. The `time` package is used to fetch time.
 
-* `websocket in`
-* `function`
-* `debug`
-* `input`
-* `write file`
-* `mqtt out`
+This application works with a broker that is set up on the TDC-E and a remote (local) computer device as a client.
 
-A screenshot of the application design is provided below:
+The application starts with connecting to the MQTT broker using the following parameters:
 
-![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/0cf7bcc6-3c3a-49c9-9353-5da15f309ce9)
+```go
 
-The programs listens to two inputs: those are a `websocket out` node that continuously fetches GPS data and sets the flow's GPS variable to the current value, and an `input` node that listens on port `45000` for buffer input.
+brokerAddress := "tcp://192.168.0.100:1883"
+clientId := "clientest"
 
-The `add-gps-timestamp` node then parses the data into a readable and functional format, and the object created by the function is written into the debug screen on the right panel of the screen. The object is optionally sent to the `mqtt` broker, whose parameters should be set by the user of the application. The `MQTT broker address` and `QoS` should be set.
+username := "user1"
+password := "password"
 
-***NOTE:*** *Node-RED does not process QoS 2 and QoS 3 and additional functionalities need to be implemented to that effect.*
+```
 
+The broker listens to port `1883` on our device and the `username` and `password` are set as such because the Broker server has been set up like the aforementioned [Getting Started Mosquitto page](https://github.com/SICKAG/sick_tdc-e-developers-documentation/wiki/Getting-Started-%E2%80%90-Environment-Setup#6-setting-up-mosquitto-environment). 
+
+A client is then created by using the following function:
+
+```go
+/* Creates options for new mqtt client with password */
+func CreateMqttClientPass(brokerAddress string, clientId string, username string, password string) mqtt.Client {
+	opts := mqtt.NewClientOptions().AddBroker(brokerAddress).SetClientID(clientId).SetUsername(username).SetPassword(password)
+	opts.OnConnect = connectHandler
+	opts.OnConnectionLost = connectLostHandler
+	client := mqtt.NewClient(opts)
+	return client
+}
+```
+
+This code creates options that add configuration of the MQTT. This adds a broker address and client ID, and then a username and password of the client that is connecting to the broker. A new client is created with the given options and returned to the main part of the code.
+
+Then the client connects to the server, and a confirmation message is written. Then, a websocket is opened using the correct AIN parameters that will fetch a JSON object that stores current and previous AIN values. To fetch the AIN value, the `fetchAinVal` function is used. This function merely listens on the websocket using the following code:
+
+```go
+func ListenOnWS(conn *websocket.Conn) ([]byte, error) {
+
+	_, message, err := conn.ReadMessage()
+	if err != nil {
+		log.Println("Error reading message: ", err)
+		return nil, err
+	}
+	/* returns bytes from the websocket */
+	return message, nil
+
+}
+```
+
+The application reads the message by using `conn.ReadMessage()`, where the connection gets bytes that the message sends to it. The object is of the following structure:
+
+```
+{
+	"AinName":"AIN_A",
+	"PreviousValue":0.045,
+	"NewValue":23.862
+}
+
+```
+
+The type of this message is `[]byte`, so it matches the required type of the MQTT message. In the last line of the code, we pass through an infinite for loop which continuously publishes AIN values that are fetched from the web socket. Then, the program sleeps for 10 seconds before once again fetching the current AIN value to send it to the MQTT broker.
+
+
+```go
+for {
+		mq.PublishMessage("ainval", fetchAinVal(conn), client, 0)
+		time.Sleep(10 * time.Second)
+	}
+```
+
+The `PublishMessage` looks the following:
+
+```go
+
+func PublishMessage(topic string, message []byte, client mqtt.Client, quos byte) int {
+	/* creating a success channel because of internal goroutine */
+	successChan := make(chan int, 1)
+	defer close(successChan)
+	go func() {
+		token := client.Publish(topic, quos, false, message)
+		if token.WaitTimeout(5 * time.Second) {
+			fmt.Printf("Published message: %s\n", message)
+			successChan <- 1
+		} else {
+			/* Message is queued */
+			fmt.Printf("Failed to publish message: %s. Message queued.\n", message)
+			successChan <- 0
+		}
+	}()
+
+	/* waiting for the goroutine to signal success or failure */
+	success := <-successChan
+	return success
+}
+
+```
+
+This is essentially a function that uses a channel to see whether the message has been successfully published. The message that is published needs the following:
+
+* a `topic`
+* the `message` in `[]bytes`
+* the `client` 
+* the quality of service `qos`
+
+The topic is the theme of the message that functions as a **filter** for the MQTT messages. The message is what is sent to the broker, by the client that we set up via options. Lastly, the quality of service specifies the level of delivery guarantee of the message. As quality of service is set to 0 for the time being, the message is sent and then promptly forgotten, meaning there is no extra mechanism that keep the message safe before publishing. The larger the level of the `qos`, the bigger the chance that no message packet gets dropped.
