@@ -383,7 +383,7 @@ To assign the created image to a container, a **docker-compose.yml file** is cre
 ```plaintext
 s:
   mysql-db:
-    image: registry.mobilisis.com/elena.krzina/docs/mysql:latest
+    image: registry-name:1.0.0
     container_name: mysqldb
     restart: always
     environment:
