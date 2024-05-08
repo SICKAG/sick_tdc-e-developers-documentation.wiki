@@ -99,7 +99,7 @@ def setDios(token, js):
 It sends the created `json` string to the specified `url`, adds a `application/json` header, then posts the data using `requests.post`, successfully turning the DIOs ON and OFF.
 
 ## 1.3. Getting DIO objects from REST API (Node-RED)
-This program was implemented to fetch a DIO object from the URL `http://192.168.0.100:59801/tdce/dio/GetState/DIO_B`. To do so, it uses the following nodes:
+This program was implemented to fetch a DIO object from the URL `http://192.168.0.100:59801/tdce/dio/GetState/DIO_A` and changes state of the DIO value. To do so, it uses the following nodes:
 
 * `inject`
 * `function`
@@ -114,11 +114,11 @@ msg.headers = {
 };
 
 ```
-This will create a new `authorization` header with a *Bearer authentication token*, which will be set by the function. The `http request` node is then used to send a `GET` request to the specified URL for fetching the value of the **B DIO**, and it will use the authentication provided in the previous function. The response object is formatted from a `json` object to a *Javascript* object, then printed to the *debug* panel on the right side of the screen.
+This will create a new `authorization` header with a *Bearer authentication token*, which will be set by the function. The `http request` node is then used to send a `GET` request to the specified URL for fetching the value of the **A DIO**, and it will use the authentication provided in the previous function. The response object is formatted from a `json` object to a *Javascript* object, then printed to the *debug* panel on the right side of the screen.
 
 Now, if the token is not set yet, or has expired, the response we get from the server will have the following: `msg.statusCode == 401`. If that is the case, the program will continue with fetching the **bearer authentication token** from the URL `http://192.168.0.100:59801/user/Service/token`.
 
-To do so, *function 7* sets up a `msg.payload` object with a provided password for fetching the authentication token. It will be sent to a `http request` node using a `POST` method and will add the corresponding header. As response, it provides a token object whose value is extracted before the first function used for getting a DIO value is called again. After setting the token, the received object will contain a DIO object.
+To now fetch or set the DIO state, simply click on the corresponding inject node.
 
 ***NOTE:*** *In case of extending the application, make sure to check whether the DIO state is not empty when further working with the values after fetching the http response from the DIO API. The token will expire after some time, so it is recommended to set this check in order to get only functional objects.*
 
