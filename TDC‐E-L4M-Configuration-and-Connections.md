@@ -10,7 +10,7 @@ Generating a SSH key is a crucial step upon installing L4M, as access is not pos
 
 ![image](https://github.com/SICKAG/sick_tdc-e-developers-documentation/assets/147154470/f3a60fbd-518f-4f37-8198-ede11e930356)
 
-The status should be _Enabled_. To generate a key, press the _Generate_ button. This service generates a **private** SSH key to ensure maximum security of your device. Note that the key is private, and should never be shared and stored somewhere safe. This key will then be used to access your TDC-E device.
+The status should be _Enabled_. To generate a key, press the _Generate_ button. This service generates a **private** SSH key to ensure maximum security of your device. Note that the key is private, and should be stored somewhere safe, and never be shared. This key will then be used to access your TDC-E device.
 
 _**NOTE:** You can regenerate your SSH key anytime, but keep in mind it that this implies updating all the services that used this key, as the previous SSH key will no longer be useable._
 
