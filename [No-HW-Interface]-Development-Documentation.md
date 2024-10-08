@@ -286,6 +286,7 @@ It is important to note that the main program should not be run simultaneously w
 
 # 5. RS-232
 [Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/rs232/direct/go)
+
 [Node-RED Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/rs232/direct/node-red)
 
 In this section, accessing data directly from the TDC-E will be described. This section provides an example in the _Go_ programming language and a Node-RED example.
