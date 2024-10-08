@@ -372,7 +372,9 @@ Clicking on the `timestamp` node, the directory `dev/ttymxc5` is read, returning
 - `username=user1`
 - `password`.
 
-This allows the MQTT broker to receive incoming traffic from the client, and each sent item is automatically read by the `mqtt in` node.
+This allows the MQTT broker to receive incoming traffic from the client, and each sent item is automatically read by the `mqtt in` node. Find a screenshot of the application below.
+
+![image](https://github.com/user-attachments/assets/c6124e5e-2416-496f-83db-966f1cec48a9)
 
 # 6. RS-4xx
 [Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/rs4xx)
