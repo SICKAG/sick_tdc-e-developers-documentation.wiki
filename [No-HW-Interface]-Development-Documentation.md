@@ -285,9 +285,12 @@ Lastly, the JSON object is reformatted to fit the worldmap's criteria, a name is
 It is important to note that the main program should not be run simultaneously with the raw data message view program, since the latter takes priority.
 
 # 5. RS-232
-[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/rs232/direct)
+[Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/rs232/direct/go)
+[Node-RED Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/rs232/direct/node-red)
 
-In this section, accessing data directly from the TDC-E will be described. For the implementation of this simple application, the _Go_ programming language was chosen.
+In this section, accessing data directly from the TDC-E will be described. This section provides an example in the _Go_ programming language and a Node-RED example.
+
+## 5.1. Direct Access to RS-232 (Go)
 
 This simple app consists of a single `main.go` file which runs _Linux_ commands to execute reading and writing into the `ttymxc5` file which is used for RS 232 data. It is comprised of two goroutines which execute commands simultaneously; one fetches data indefinitely and one sends a random string to the interface each 3 seconds.
 
@@ -345,6 +348,30 @@ Find the specified **commands for working with the RS 232 data** directly from t
 
 * `cat /dev/ttymxc5` - fetching data
 * `echo "some-string" > /dev/ttymxc5` - sending data
+
+## 5.2. Direct Access to RS-232 (Node-RED)
+
+The RS-232 MQTT example created in Node-RED uses a direct `exec` node to send a terminal command to the TDC-E and a Mosqitto MQTT broker to connect and send messages to. The application automatically connects to the needed MQTT broker whose parameters can be set in the `rs-mosquitto` node, listening to all incoming traffic on the Mosquitto broker in the `MQTT broker listener` group.
+
+The program is implemented using the following nodes:
+- an `inject` node
+- an `exec` node
+- `debug` nodes
+- a `function` node
+- a `mqtt in` node
+- a `mqtt out` node
+
+Clicking on the `timestamp` node, the directory `dev/ttymxc5` is read, returning either a message or an error and its code. If the command is successfully executed, the file content is trimmed as the `exec` node receives values in a stream and this cleaned message is then sent to the MQTT broker with the parameters:
+
+- `QoS=0`
+- `retain=true`
+- `topic=rs232`
+- `server=192.168.0.100`
+- `port=1883`
+- `username=user1`
+- `password`.
+
+This allows the MQTT broker to receive incoming traffic from the client, and each sent item is automatically read by the `mqtt in` node.
 
 # 6. RS-4xx
 [Go Application](https://github.com/SICKAG/sick_tdc-e-developers-documentation/tree/main/interface-snippets/rs4xx)
